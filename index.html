@@ -1,16 +1,479 @@
-<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARON DIGITAL WEBSHOP</title><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script></head><body>
-<header><div class="wrap nav"><a class="brand" href="index.html"><span class="logo">A</span>ARON DIGITAL<small>WEBSHOP</small></a><div class="row"><a class="btn secondary" href="studio.html">ARON DIGITAL STUDIO ↗</a><button class="btn" id="cartBtn">Kosár (<span id="count">0</span>)</button></div></div></header>
-<main class="wrap"><div class="hero"><div class="eyebrow">Kreatív digitális bolt</div><h1>Fedezz fel<br><span class="grad">valami újat.</span></h1><p class="muted">Digitális ötletek, különleges termékek és kreatív meglepetések. A kínálatot folyamatosan bővítjük.</p><div class="notice">FIZETÉS: KIZÁRÓLAG KÉSZPÉNZBEN, ÁTVÉTELKOR.<br>SZÁLLÍTÁS / ÁTVÉTEL: NAGYKOVÁCSI, REMETESZŐLŐS ÉS HŰVÖSVÖLGY.</div></div>
-<section><div class="row" style="justify-content:space-between"><div><div class="eyebrow">THE SHOP</div><h2>Webshop kínálat</h2></div><span class="muted" id="status">Kapcsolódás…</span></div><div id="products" class="grid"><p class="muted">Termékek betöltése…</p></div></section>
-<section class="panel"><div class="eyebrow">CREATIVE UNIVERSE</div><h2>Érdekel valami más is?</h2><p class="muted">Ismerd meg az ARON DIGITAL STUDIO különálló kreatív világát!</p><a class="btn" href="studio.html">Belépés az ARON DIGITAL STUDIO oldalára ↗</a></section>
-<section class="panel"><h2>🛒 Kosár</h2><div id="cart"></div><p><b>Összesen: <span id="total">0 Ft</span></b></p><form id="orderForm"><label>Név</label><input id="customer" required><label>Telefonszám vagy e-mail (szülővel egyeztetve)</label><input id="contact" required><label>Átvételi körzet</label><select id="area" required><option value="">Válassz</option><option>Nagykovácsi</option><option>Remeteszőlős</option><option>Hűvösvölgy</option></select><label>Megjegyzés</label><textarea id="note"></textarea><button class="btn">Rendelési igény elküldése</button></form><p class="muted">A rendelés csak az adatbázis és az admin beállítása után működik. Fizetés készpénzben, átvételkor; online fizetés nincs.</p></section></main><footer><div class="wrap">© ARON DIGITAL · Önálló webshop</div></footer>
+
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ARON DIGITAL WEBSHOP</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <span class="logo">A</span>ARON DIGITAL
+      <small>WEBSHOP</small>
+    </a>
+    <div class="row">
+      <a class="btn secondary" href="studio.html">ARON DIGITAL STUDIO ↗</a>
+      <button class="btn" id="cartBtn">
+        Kosár (<span id="count">0</span>)
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Kreatív digitális bolt</div>
+    <h1>Fedezz fel<br><span class="grad">valami újat.</span></h1>
+    <p class="muted">
+      Digitális ötletek, különleges termékek és kreatív meglepetések.
+      A kínálatot folyamatosan bővítjük.
+    </p>
+    <div class="notice">
+      FIZETÉS: KIZÁRÓLAG KÉSZPÉNZBEN, ÁTVÉTELKOR.<br>
+      SZÁLLÍTÁS: NAGYKOVÁCSI, REMETESZŐLŐS ÉS HŰVÖSVÖLGY.
+    </div>
+  </div>
+
+  <section>
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">THE SHOP</div>
+        <h2>Webshop kínálat</h2>
+      </div>
+      <span class="muted" id="status">Kapcsolódás…</span>
+    </div>
+    <div id="products" class="grid">
+      <p class="muted">Termékek betöltése…</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">CREATIVE UNIVERSE</div>
+    <h2>Érdekel valami más is?</h2>
+    <p class="muted">
+      Ismerd meg az ARON DIGITAL STUDIO különálló kreatív világát!
+    </p>
+    <a class="btn" href="studio.html">
+      Belépés az ARON DIGITAL STUDIO oldalára ↗
+    </a>
+  </section>
+
+  <section class="panel" id="cartSection">
+    <h2>🛒 Kosár</h2>
+    <div id="cart"></div>
+
+    <div class="notice">
+      <p>Termékek összesen: <b id="subtotal">0 Ft</b></p>
+      <p>Szállítási díj: <b id="delivery">0 Ft</b></p>
+      <hr>
+      <h3>Fizetendő összesen: <span id="total">0 Ft</span></h3>
+      <p class="muted" id="deliveryInfo">
+        A szállítási díj a kosárban lévő darabszámtól függ.
+      </p>
+    </div>
+
+    <h2>📦 Szállítási adatok</h2>
+
+    <form id="orderForm">
+      <label>Vásárló teljes neve</label>
+      <input id="customer" required>
+
+      <label>Telefonszám vagy e-mail</label>
+      <input id="contact" required>
+
+      <label>Átvételi körzet</label>
+      <select id="area" required>
+        <option value="">Válassz</option>
+        <option>Nagykovácsi</option>
+        <option>Remeteszőlős</option>
+        <option>Hűvösvölgy</option>
+      </select>
+
+      <label>Irányítószám</label>
+      <input id="postalCode" required>
+
+      <label>Település</label>
+      <input id="town" required>
+
+      <label>Utca, házszám</label>
+      <input id="street" required>
+
+      <label>Emelet, ajtó (nem kötelező)</label>
+      <input id="addressExtra">
+
+      <label>Megjegyzés</label>
+      <textarea id="note"></textarea>
+
+      <button class="btn" type="submit">
+        Rendelési igény elküldése
+      </button>
+    </form>
+
+    <p class="muted">
+      Fizetés kizárólag készpénzben, átvételkor.
+      Online fizetés nincs. A rendelést szülővel és az eladóval
+      egyeztessétek.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© ARON DIGITAL · Önálló webshop</div>
+</footer>
+
 <script>
-const {createClient}=supabase;let db=null,items=[],cart=[];
-const money=n=>new Intl.NumberFormat('hu-HU').format(n)+' Ft';
-function setup(){if(!window.ARON_SUPABASE_URL||window.ARON_SUPABASE_URL.startsWith('IDE_')){document.getElementById('status').textContent='Supabase beállítás szükséges';document.getElementById('products').innerHTML='<p class="muted">Még nincs összekötve az adatbázis. A beállítás után az adminban feltöltött termékek itt jelennek meg.</p>';return false}db=createClient(ARON_SUPABASE_URL,ARON_SUPABASE_ANON_KEY);return true}
-async function load(){if(!setup())return;const {data,error}=await db.from('products').select('*').eq('active',true).order('created_at',{ascending:false});if(error){document.getElementById('status').textContent='Adatbázis-hiba';return}items=data||[];document.getElementById('status').textContent=items.length+' termék';const root=document.getElementById('products');root.innerHTML=items.length?'':'<p class="muted">Még nincs feltöltött termék. Hamarosan érkezik!</p>';items.forEach(p=>{const el=document.createElement('article');el.className='product';el.innerHTML=`<div class="emoji">${p.emoji||'✨'}</div><div class="tag">${p.category||'Termék'}</div><h3></h3><p class="muted"></p><div class="row" style="justify-content:space-between"><b class="price">${money(p.price)}</b><button class="btn">Kosárba</button></div>`;el.querySelector('h3').textContent=p.name;el.querySelector('p').textContent=p.description||'';el.querySelector('button').onclick=()=>{cart.push(p);renderCart()};root.appendChild(el)})}
-function renderCart(){document.getElementById('count').textContent=cart.length;document.getElementById('cart').innerHTML=cart.map((p,i)=>`<div class="admin-list"><span>${p.name} – ${money(p.price)}</span><button class="btn secondary" data-rm="${i}">Törlés</button></div>`).join('')||'<p class="muted">A kosár üres.</p>';document.getElementById('total').textContent=money(cart.reduce((s,p)=>s+Number(p.price),0));document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.rm,1);renderCart()})}
-document.getElementById('cartBtn').onclick=()=>document.getElementById('cart').scrollIntoView({behavior:'smooth'});
-document.getElementById('orderForm').onsubmit=async e=>{e.preventDefault();if(!cart.length)return alert('A kosár üres.');if(!db)return alert('Előbb össze kell kötni a Supabase adatbázissal.');const order={customer_name:document.getElementById('customer').value,contact:document.getElementById('contact').value,area:document.getElementById('area').value,note:document.getElementById('note').value,items:cart.map(p=>({id:p.id,name:p.name,price:p.price})),total:cart.reduce((s,p)=>s+Number(p.price),0),payment_method:'cash'};const {error}=await db.from('orders').insert(order);if(error)return alert('Nem sikerült elküldeni: '+error.message);alert('A rendelési igényt rögzítettük! A véglegesítést a szülőddel és az eladóval egyeztessétek.');cart=[];renderCart();e.target.reset()};
-load();renderCart();
-</script></body></html>
+const { createClient } = supabase;
+
+let db = null;
+let items = [];
+let cart = [];
+
+const CART_STORAGE_KEY = "aron_digital_cart_v1";
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  new Intl.NumberFormat("hu-HU").format(n) + " Ft";
+
+// Kosár betöltése a böngésző mentéséből
+function loadSavedCart() {
+  try {
+    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    if (Array.isArray(parsed)) {
+      cart = parsed.filter(item =>
+        item &&
+        item.id !== undefined &&
+        typeof item.name === "string" &&
+        Number.isFinite(Number(item.price)) &&
+        Number(item.qty) > 0
+      ).map(item => ({
+        id: item.id,
+        name: item.name,
+        price: Number(item.price),
+        qty: Math.min(10, Math.floor(Number(item.qty)))
+      }));
+    }
+  } catch (error) {
+    cart = [];
+  }
+
+  // A teljes kosár maximum 20 darab lehet
+  let remaining = 20;
+  cart = cart.map(item => {
+    const qty = Math.min(item.qty, remaining);
+    remaining -= qty;
+    return { ...item, qty };
+  }).filter(item => item.qty > 0);
+}
+
+function saveCart() {
+  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+}
+
+function setup() {
+  if (
+    !window.ARON_SUPABASE_URL ||
+    !window.ARON_SUPABASE_ANON_KEY ||
+    window.ARON_SUPABASE_URL.startsWith("IDE_")
+  ) {
+    $("status").textContent = "Supabase beállítás szükséges";
+    $("products").innerHTML =
+      '<p class="muted">Még nincs összekötve az adatbázis.</p>';
+    return false;
+  }
+
+  db = createClient(
+    window.ARON_SUPABASE_URL,
+    window.ARON_SUPABASE_ANON_KEY
+  );
+
+  return true;
+}
+
+async function load() {
+  if (!setup()) return;
+
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("status").textContent = "Adatbázis-hiba";
+    return;
+  }
+
+  items = data || [];
+  $("status").textContent = items.length + " termék";
+
+  const root = $("products");
+  root.innerHTML = "";
+
+  if (!items.length) {
+    root.innerHTML =
+      '<p class="muted">Még nincs feltöltött termék. Hamarosan érkezik!</p>';
+    return;
+  }
+
+  items.forEach(p => {
+    const el = document.createElement("article");
+    el.className = "product";
+
+    const emoji = document.createElement("div");
+    emoji.className = "emoji";
+    emoji.textContent = p.emoji || "✨";
+
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = p.category || "Termék";
+
+    const title = document.createElement("h3");
+    title.textContent = p.name;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = p.description || "";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    row.style.justifyContent = "space-between";
+
+    const price = document.createElement("b");
+    price.className = "price";
+    price.textContent = money(p.price);
+
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = "Kosárba";
+    button.onclick = () => addToCart(p);
+
+    row.append(price, button);
+    el.append(emoji, tag, title, description, row);
+    root.appendChild(el);
+  });
+}
+
+function getTotalQuantity() {
+  return cart.reduce((sum, item) => sum + item.qty, 0);
+}
+
+function getSubtotal() {
+  return cart.reduce(
+    (sum, item) => sum + Number(item.price) * item.qty,
+    0
+  );
+}
+
+// Szállítási díjak a darabszám alapján
+function getDeliveryFee(quantity) {
+  if (quantity === 0) return 0;
+  if (quantity <= 3) return 400;
+  if (quantity <= 7) return 800;
+  if (quantity <= 10) return 1200;
+  if (quantity <= 13) return 1400;
+  if (quantity <= 17) return 1800;
+  if (quantity <= 20) return 2100;
+  return 0;
+}
+
+function addToCart(product) {
+  const existing = cart.find(item => item.id === product.id);
+
+  if (getTotalQuantity() >= 20) {
+    alert("Egy rendelésben maximum 20 termék lehet!");
+    return;
+  }
+
+  if (existing && existing.qty >= 10) {
+    alert("Ebből a termékből maximum 10 darab rendelhető!");
+    return;
+  }
+
+  if (existing) {
+    existing.qty++;
+  } else {
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      qty: 1
+    });
+  }
+
+  saveCart();
+  renderCart();
+}
+
+function changeQuantity(id, amount) {
+  const item = cart.find(p => String(p.id) === String(id));
+  if (!item) return;
+
+  if (amount > 0) {
+    if (item.qty >= 10) {
+      alert("Egy termékből maximum 10 darab rendelhető!");
+      return;
+    }
+
+    if (getTotalQuantity() >= 20) {
+      alert("Egy rendelésben maximum 20 termék lehet!");
+      return;
+    }
+  }
+
+  item.qty += amount;
+
+  if (item.qty <= 0) {
+    cart = cart.filter(p => String(p.id) !== String(id));
+  }
+
+  saveCart();
+  renderCart();
+}
+
+function renderCart() {
+  const root = $("cart");
+  root.innerHTML = "";
+
+  if (!cart.length) {
+    root.innerHTML = '<p class="muted">A kosár üres.</p>';
+  }
+
+  cart.forEach(item => {
+    const line = document.createElement("div");
+    line.className = "admin-list";
+
+    const info = document.createElement("span");
+    info.textContent =
+      item.name + " – " + money(item.price) + " × " + item.qty;
+
+    const controls = document.createElement("div");
+    controls.className = "row";
+
+    const minus = document.createElement("button");
+    minus.className = "btn secondary";
+    minus.textContent = "−";
+    minus.onclick = () => changeQuantity(item.id, -1);
+
+    const quantity = document.createElement("b");
+    quantity.textContent = item.qty;
+
+    const plus = document.createElement("button");
+    plus.className = "btn secondary";
+    plus.textContent = "+";
+    plus.onclick = () => changeQuantity(item.id, 1);
+
+    controls.append(minus, quantity, plus);
+    line.append(info, controls);
+    root.appendChild(line);
+  });
+
+  const quantity = getTotalQuantity();
+  const subtotal = getSubtotal();
+  const delivery = getDeliveryFee(quantity);
+
+  $("count").textContent = quantity;
+  $("subtotal").textContent = money(subtotal);
+  $("delivery").textContent = money(delivery);
+  $("total").textContent = money(subtotal + delivery);
+
+  $("deliveryInfo").textContent = quantity
+    ? quantity + " db termék – szállítási díj: " + money(delivery)
+    : "A szállítási díj a kosárban lévő darabszámtól függ.";
+}
+
+// Kosár megnyitása
+$("cartBtn").onclick = () => {
+  $("cartSection").scrollIntoView({ behavior: "smooth" });
+};
+
+// Rendelés elküldése
+$("orderForm").onsubmit = async event => {
+  event.preventDefault();
+
+  if (!cart.length) {
+    alert("A kosár üres.");
+    return;
+  }
+
+  if (!db) {
+    alert("Előbb össze kell kötni a Supabase adatbázissal.");
+    return;
+  }
+
+  const quantity = getTotalQuantity();
+
+  if (quantity > 20 || cart.some(item => item.qty > 10)) {
+    alert("A rendelési mennyiség nem megfelelő.");
+    return;
+  }
+
+  const subtotal = getSubtotal();
+  const deliveryFee = getDeliveryFee(quantity);
+
+  const order = {
+    customer_name: $("customer").value.trim(),
+    contact: $("contact").value.trim(),
+    area: $("area").value,
+    postal_code: $("postalCode").value.trim(),
+    town: $("town").value.trim(),
+    street: $("street").value.trim(),
+    address_extra: $("addressExtra").value.trim(),
+    note: $("note").value.trim(),
+
+    items: cart.map(item => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      quantity: item.qty
+    })),
+
+    subtotal: subtotal,
+    delivery_fee: deliveryFee,
+    total: subtotal + deliveryFee,
+    payment_method: "cash"
+  };
+
+  const button = event.submitter;
+  if (button) button.disabled = true;
+
+  const { error } = await db.from("orders").insert(order);
+
+  if (button) button.disabled = false;
+
+  if (error) {
+    alert("Nem sikerült elküldeni a rendelést: " + error.message);
+    return;
+  }
+
+  alert(
+    "A rendelési igényt rögzítettük!\n" +
+    "Termékek: " + money(subtotal) + "\n" +
+    "Szállítás: " + money(deliveryFee) + "\n" +
+    "Összesen: " + money(subtotal + deliveryFee)
+  );
+
+  cart = [];
+  saveCart();
+  renderCart();
+  event.target.reset();
+};
+
+// Indítás
+loadSavedCart();
+renderCart();
+load();
+</script>
+
+</body>
+</html>
