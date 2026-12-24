@@ -4,33 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARON DIGITAL | CONTROL PANEL</title>
+  <title>ARON DIGITAL | CONTROL CENTER 3.1</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
 </head>
-
 <body>
+
 <header>
   <div class="wrap nav">
     <a class="brand" href="index.html">
       <span class="logo">A</span>
       ARON CONTROL PANEL
-      <small>PRIVATE ADMIN</small>
+      <small>PRIVATE ADMIN · 3.1</small>
     </a>
-    <a class="btn secondary" href="index.html">
-      Webshop megnyitása ↗
-    </a>
+    <a class="btn secondary" href="index.html">Webshop ↗</a>
   </div>
 </header>
 
 <main class="wrap">
+
   <section class="hero">
     <div class="eyebrow">PRIVATE ADMINISTRATION</div>
-    <h1>CONTROL<br><span class="grad">CENTER.</span></h1>
-    <p class="muted">
-      Az ARON DIGITAL webshop teljes adminisztrációja.
-    </p>
+    <h1>CONTROL<br><span class="grad">CENTER 3.1.</span></h1>
+    <p class="muted">ARON DIGITAL SYSTEM – rendeléskezelés és termékadminisztráció.</p>
   </section>
 
   <div id="setupWarning" class="notice hidden">
@@ -39,20 +36,14 @@
 
   <section class="panel" id="loginPanel">
     <h2>Admin belépés</h2>
-
     <form id="loginForm">
       <label>E-mail cím</label>
       <input id="email" type="email" required>
-
       <label>Jelszó</label>
       <input id="password" type="password" required>
-
       <button class="btn" type="submit">Belépés</button>
     </form>
-
-    <p class="muted">
-      Belépés a saját Supabase adminfiókoddal.
-    </p>
+    <p class="muted">Belépés a saját Supabase adminfiókoddal.</p>
   </section>
 
   <div id="dashboard" class="hidden">
@@ -60,9 +51,7 @@
     <section class="panel">
       <div class="row" style="justify-content:space-between">
         <h2>Termék feltöltése</h2>
-        <button class="btn secondary" id="logout">
-          Kilépés
-        </button>
+        <button class="btn secondary" id="logout">Kilépés</button>
       </div>
 
       <form id="productForm">
@@ -85,9 +74,7 @@
         <label>Leírás</label>
         <textarea id="productDescription"></textarea>
 
-        <button class="btn" type="submit">
-          Termék közzététele
-        </button>
+        <button class="btn" type="submit">Termék közzététele</button>
       </form>
 
       <p id="productMessage" class="muted"></p>
@@ -99,7 +86,10 @@
     </section>
 
     <section class="panel">
-      <h2>Beérkezett rendelési igények</h2>
+      <div class="row" style="justify-content:space-between">
+        <h2>Beérkezett rendelések</h2>
+        <button class="btn secondary" id="refreshOrders">Frissítés ↻</button>
+      </div>
       <div id="orders">Betöltés...</div>
     </section>
 
@@ -107,15 +97,19 @@
 </main>
 
 <footer>
-  <div class="wrap">
-    ARON DIGITAL SYSTEM · CONTROL PANEL
-  </div>
+  <div class="wrap">ARON DIGITAL SYSTEM · CONTROL PANEL 3.1</div>
 </footer>
 
 <script>
 const $ = id => document.getElementById(id);
-
 let db = null;
+
+const statuses = [
+  "Új",
+  "Feldolgozás alatt",
+  "Teljesítve",
+  "Elutasítva"
+];
 
 function setupDatabase() {
   const url = window.ARON_SUPABASE_URL;
@@ -128,6 +122,13 @@ function setupDatabase() {
 
   db = window.supabase.createClient(url, key);
   return true;
+}
+
+function makeText(tag, value, className = "") {
+  const el = document.createElement(tag);
+  el.textContent = value ?? "–";
+  if (className) el.className = className;
+  return el;
 }
 
 async function refreshProducts() {
@@ -144,7 +145,7 @@ async function refreshProducts() {
   const root = $("productList");
   root.replaceChildren();
 
-  if (!data || data.length === 0) {
+  if (!data?.length) {
     root.textContent = "Még nincs feltöltött termék.";
     return;
   }
@@ -153,13 +154,12 @@ async function refreshProducts() {
     const item = document.createElement("div");
     item.className = "admin-list";
 
-    const info = document.createElement("span");
-    info.textContent =
-      `${product.emoji || "✨"} ${product.name} · ${product.price} Ft`;
+    const info = makeText(
+      "span",
+      `${product.emoji || "✨"} ${product.name} · ${product.price} Ft`
+    );
 
-    const button = document.createElement("button");
-    button.className = "btn secondary";
-    button.textContent = "Törlés";
+    const button = makeText("button", "Törlés", "btn secondary");
 
     button.onclick = async () => {
       if (!confirm("Biztosan törlöd ezt a terméket?")) return;
@@ -182,38 +182,185 @@ async function refreshProducts() {
   });
 }
 
+function formatDate(value) {
+  if (!value) return "Dátum nem elérhető";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Dátum nem elérhető"
+    : date.toLocaleString("hu-HU");
+}
+
+function renderOrderDetails(order, container) {
+  const details = document.createElement("div");
+  details.className = "panel";
+  details.style.marginTop = "12px";
+
+  details.append(
+    makeText("h3", "👤 Vásárló adatai"),
+    makeText("p", "Név: " + (order.customer_name || "–")),
+    makeText("p", "Elérhetőség: " + (order.contact || "–")),
+    makeText("p", "Körzet: " + (order.area || "–")),
+    makeText("p", "Irányítószám: " + (order.postal_code || "–")),
+    makeText("p", "Település: " + (order.town || "–")),
+    makeText("p", "Utca, házszám: " + (order.street || "–")),
+    makeText("p", "Emelet, ajtó: " + (order.address_extra || "–")),
+    makeText("p", "Megjegyzés: " + (order.note || "–")),
+    makeText("p", "Rendelés dátuma: " + formatDate(order.created_at)),
+    makeText("h3", "🛒 Megrendelt termékek")
+  );
+
+  const productList = document.createElement("div");
+
+  if (Array.isArray(order.items) && order.items.length) {
+    order.items.forEach(product => {
+      const qty = Number(product.quantity || 1);
+      const price = Number(product.price || 0);
+
+      productList.appendChild(
+        makeText(
+          "p",
+          `${product.name || "Termék"} · ${qty} db · ${new Intl.NumberFormat("hu-HU").format(price * qty)} Ft`
+        )
+      );
+    });
+  } else {
+    productList.appendChild(makeText("p", "Nincs termékadat."));
+  }
+
+  details.appendChild(productList);
+  details.appendChild(makeText("h3", "💰 Fizetési összesítés"));
+
+  const subtotal = order.subtotal ?? (
+    Array.isArray(order.items)
+      ? order.items.reduce(
+          (sum, p) => sum + Number(p.price || 0) * Number(p.quantity || 1),
+          0
+        )
+      : Number(order.total || 0)
+  );
+
+  details.append(
+    makeText("p", "Termékek: " + Number(subtotal).toLocaleString("hu-HU") + " Ft"),
+    makeText("p", "Szállítás: " + Number(order.delivery_fee || 0).toLocaleString("hu-HU") + " Ft"),
+    makeText("h3", "Végösszeg: " + Number(order.total || 0).toLocaleString("hu-HU") + " Ft"),
+    makeText("p", "Fizetés: " + (order.payment_method === "cash" ? "Készpénz, átvételkor" : order.payment_method || "–"))
+  );
+
+  container.appendChild(details);
+}
+
+async function updateOrderStatus(orderId, newStatus, message) {
+  const { error } = await db
+    .from("orders")
+    .update({ status: newStatus })
+    .eq("id", orderId);
+
+  if (error) {
+    alert("Nem sikerült módosítani a státuszt: " + error.message);
+    return false;
+  }
+
+  message.textContent = "Státusz sikeresen frissítve!";
+  return true;
+}
+
 async function refreshOrders() {
+  const root = $("orders");
+  root.textContent = "Rendelések betöltése...";
+
   const { data, error } = await db
     .from("orders")
     .select("*")
     .order("created_at", { ascending: false });
 
   if (error) {
-    $("orders").textContent = "Rendelési hiba: " + error.message;
+    root.textContent = "Rendelési hiba: " + error.message;
     return;
   }
 
-  const root = $("orders");
   root.replaceChildren();
 
-  if (!data || data.length === 0) {
+  if (!data?.length) {
     root.textContent = "Még nincs rendelés.";
     return;
   }
 
   data.forEach(order => {
-    const item = document.createElement("div");
-    item.className = "admin-list";
+    const item = document.createElement("section");
+    item.className = "panel";
 
-    const info = document.createElement("span");
-    info.textContent =
-      `${order.customer_name || "Vásárló"} · ` +
-      `${order.area || ""} · ${order.total || 0} Ft`;
+    const heading = document.createElement("div");
+    heading.className = "row";
+    heading.style.justifyContent = "space-between";
 
-    const status = document.createElement("span");
-    status.textContent = order.status || "Új";
+    const info = makeText(
+      "strong",
+      `${order.customer_name || "Vásárló"} · ${order.area || "–"} · ${Number(order.total || 0).toLocaleString("hu-HU")} Ft`
+    );
 
-    item.append(info, status);
+    const status = makeText(
+      "span",
+      order.status || "Új",
+      "badge"
+    );
+
+    heading.append(info, status);
+
+    const date = makeText(
+      "p",
+      "Rendelés: " + formatDate(order.created_at),
+      "muted"
+    );
+
+    const controls = document.createElement("div");
+    controls.className = "row";
+    controls.style.flexWrap = "wrap";
+
+    const select = document.createElement("select");
+
+    statuses.forEach(value => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      select.appendChild(option);
+    });
+
+    select.value = statuses.includes(order.status)
+      ? order.status
+      : "Új";
+
+    const message = makeText("span", "", "muted");
+
+    const save = makeText("button", "Státusz mentése", "btn secondary");
+
+    save.onclick = async () => {
+      save.disabled = true;
+      const success = await updateOrderStatus(
+        order.id,
+        select.value,
+        message
+      );
+      save.disabled = false;
+
+      if (success) status.textContent = select.value;
+    };
+
+    const toggle = makeText("button", "Részletek megnyitása ↓", "btn");
+
+    const detailArea = document.createElement("div");
+    detailArea.hidden = true;
+
+    toggle.onclick = () => {
+      detailArea.hidden = !detailArea.hidden;
+      toggle.textContent = detailArea.hidden
+        ? "Részletek megnyitása ↓"
+        : "Részletek elrejtése ↑";
+    };
+
+    renderOrderDetails(order, detailArea);
+
+    controls.append(select, save, message);
+    item.append(heading, date, controls, toggle, detailArea);
     root.appendChild(item);
   });
 }
@@ -225,11 +372,6 @@ async function refreshDashboard() {
 
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
-
-  if (!db) {
-    alert("Nincs Supabase-kapcsolat.");
-    return;
-  }
 
   const { error } = await db.auth.signInWithPassword({
     email: $("email").value.trim(),
@@ -251,7 +393,6 @@ $("loginForm").addEventListener("submit", async event => {
 
   $("loginPanel").classList.add("hidden");
   $("dashboard").classList.remove("hidden");
-
   await refreshDashboard();
 });
 
@@ -260,13 +401,10 @@ $("logout").addEventListener("click", async () => {
   location.reload();
 });
 
+$("refreshOrders").addEventListener("click", refreshOrders);
+
 $("productForm").addEventListener("submit", async event => {
   event.preventDefault();
-
-  if (!db) {
-    alert("Nincs adatbázis-kapcsolat.");
-    return;
-  }
 
   const product = {
     name: $("productName").value.trim(),
@@ -277,33 +415,23 @@ $("productForm").addEventListener("submit", async event => {
     active: true
   };
 
-  if (!product.name) {
-    alert("Add meg a termék nevét!");
-    return;
-  }
-
-  if (!Number.isFinite(product.price) || product.price < 1) {
-    alert("Adj meg érvényes árat!");
+  if (!product.name || !Number.isFinite(product.price) || product.price < 1) {
+    alert("Ellenőrizd a termék nevét és árát!");
     return;
   }
 
   $("productMessage").textContent = "Termék feltöltése...";
 
-  const { error } = await db
-    .from("products")
-    .insert(product);
+  const { error } = await db.from("products").insert(product);
 
   if (error) {
-    $("productMessage").textContent =
-      "Hiba: " + error.message;
+    $("productMessage").textContent = "Hiba: " + error.message;
     return;
   }
 
   event.target.reset();
   $("productEmoji").value = "✨";
-  $("productMessage").textContent =
-    "A termék sikeresen feltöltve!";
-
+  $("productMessage").textContent = "A termék sikeresen feltöltve!";
   await refreshProducts();
 });
 
@@ -325,3 +453,4 @@ if (setupDatabase()) {
 
 </body>
 </html>
+
