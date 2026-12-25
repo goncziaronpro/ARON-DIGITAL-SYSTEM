@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -43,7 +42,7 @@
       <input id="password" type="password" required>
       <button class="btn" type="submit">Belépés</button>
     </form>
-    <p class="muted">Belépés a saját Supabase adminfiókoddal.</p>
+    <p class="muted">Belépés a saját Supabase adminfiókkal.</p>
   </section>
 
   <div id="dashboard" class="hidden">
@@ -85,7 +84,6 @@
       <div id="productList">Betöltés...</div>
     </section>
 
-
     <section class="panel" id="analyticsPanel">
       <div class="row" style="justify-content:space-between">
         <h2>📊 Webshop analitika</h2>
@@ -99,28 +97,56 @@
     <section class="panel" id="couponPanel">
       <h2>🎟️ Kuponkezelés</h2>
       <p class="muted">Kuponkódok létrehozása és aktiválása. A kupon beváltását a vásárlói oldalon külön, biztonságos ellenőrzéssel kell bekötni.</p>
+
       <form id="couponForm">
         <label for="couponCode">Kuponkód</label>
         <input id="couponCode" maxlength="40" placeholder="PL. ARON10" required>
+
         <label for="couponType">Kedvezmény típusa</label>
         <select id="couponType">
           <option value="percent">Százalékos (%)</option>
           <option value="fixed">Fix összeg (Ft)</option>
         </select>
+
         <label for="couponValue">Kedvezmény értéke</label>
         <input id="couponValue" type="number" min="1" step="1" required>
+
         <label for="couponMinimum">Minimum kosárérték (Ft)</label>
         <input id="couponMinimum" type="number" min="0" step="1" value="0">
+
         <label for="couponMaxUses">Maximális felhasználás (üres = korlátlan)</label>
         <input id="couponMaxUses" type="number" min="1" step="1" placeholder="Pl. 100">
+
         <label for="couponValidUntil">Lejárat (nem kötelező)</label>
         <input id="couponValidUntil" type="datetime-local">
+
         <button class="btn" type="submit" id="createCoupon">Kupon létrehozása</button>
       </form>
+
       <p id="couponMessage" class="muted" aria-live="polite"></p>
       <hr>
       <h3>Kuponok</h3>
       <div id="couponList">Kuponok betöltése...</div>
+    </section>
+
+    <!-- REALLY FUN FEEDBACK CENTER -->
+    <section class="panel" id="feedbackPanel">
+      <div class="row" style="justify-content:space-between">
+        <h2>🎉 REALLY FUN – Feedback Center</h2>
+        <button class="btn secondary" id="refreshFeedback">Visszajelzések frissítése ↻</button>
+      </div>
+
+      <p class="muted">
+        A beérkezett visszajelzések áttekintése.
+        Jóváhagyáskor 10 pont kerül rögzítésre.
+      </p>
+
+      <div id="feedbackStats" class="grid">
+        <p class="muted">Statisztikák betöltése...</p>
+      </div>
+
+      <hr>
+      <div id="feedbackList">Visszajelzések betöltése...</div>
     </section>
 
     <section class="panel">
@@ -407,7 +433,6 @@ async function refreshOrders() {
   });
 }
 
-
 // ----------------------------------
 // WEBSHOP ANALITIKA
 // ----------------------------------
@@ -428,12 +453,14 @@ async function refreshAnalytics() {
   const totalRevenue = orders
     .filter(order => order.status !== "Elutasítva")
     .reduce((sum, order) => sum + Number(order.total || 0), 0);
+
   const newOrders = orders.filter(order => order.status === "Új").length;
   const processing = orders.filter(order => order.status === "Feldolgozás alatt").length;
   const completed = orders.filter(order => order.status === "Teljesítve").length;
   const rejected = orders.filter(order => order.status === "Elutasítva").length;
 
   root.replaceChildren();
+
   const stats = [
     ["Összes rendelés", orders.length + " db"],
     ["Nem elutasított rendelések összege", totalRevenue.toLocaleString("hu-HU") + " Ft"],
@@ -495,6 +522,7 @@ async function refreshCoupons() {
 
     toggle.onclick = async () => {
       toggle.disabled = true;
+
       const { error: updateError } = await db
         .from("coupons")
         .update({ active: !coupon.active })
@@ -528,10 +556,12 @@ $("couponForm").addEventListener("submit", async event => {
     $("couponMessage").textContent = "A kuponkód 3–40 karakter legyen; csak betű, szám, kötőjel és aláhúzás használható.";
     return;
   }
+
   if (!Number.isFinite(value) || value <= 0 || (type === "percent" && value > 100)) {
     $("couponMessage").textContent = "Érvénytelen kedvezményérték. Százalékos kupon legfeljebb 100% lehet.";
     return;
   }
+
   if (!Number.isFinite(minimum) || minimum < 0) {
     $("couponMessage").textContent = "A minimum kosárérték nem lehet negatív.";
     return;
@@ -571,9 +601,165 @@ $("couponForm").addEventListener("submit", async event => {
   await refreshCoupons();
 });
 
+// ----------------------------------
+// REALLY FUN – FEEDBACK CENTER
+// ----------------------------------
+async function refreshFeedback() {
+  const root = $("feedbackList");
+  const statsRoot = $("feedbackStats");
+
+  root.textContent = "Visszajelzések betöltése...";
+  statsRoot.textContent = "Statisztikák betöltése...";
+
+  const { data, error } = await db
+    .from("feedback_entries")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    root.textContent = "Visszajelzési hiba: " + error.message;
+    statsRoot.textContent = "A statisztikák nem érhetők el.";
+    return;
+  }
+
+  const entries = data || [];
+
+  const pending = entries.filter(item => item.status === "pending").length;
+  const approved = entries.filter(item => item.status === "approved").length;
+  const rejected = entries.filter(item => item.status === "rejected").length;
+  const points = entries.reduce(
+    (sum, item) => sum + Number(item.points_awarded || 0),
+    0
+  );
+
+  statsRoot.replaceChildren();
+
+  [
+    ["Összes visszajelzés", entries.length + " db"],
+    ["Ellenőrzésre vár", pending + " db"],
+    ["Jóváhagyva", approved + " db"],
+    ["Elutasítva", rejected + " db"],
+    ["Rögzített pontok", points + " pont"]
+  ].forEach(([label, value]) => {
+    const card = document.createElement("div");
+    card.className = "notice";
+    card.append(makeText("p", label, "muted"), makeText("h3", value));
+    statsRoot.appendChild(card);
+  });
+
+  root.replaceChildren();
+
+  if (!entries.length) {
+    root.textContent = "Még nem érkezett visszajelzés.";
+    return;
+  }
+
+  const typeNames = {
+    shop: "Webshop",
+    product: "Termék",
+    bug: "Hibajelentés",
+    idea: "Ötlet",
+    poll: "Szavazás"
+  };
+
+  const statusNames = {
+    pending: "Ellenőrzésre vár",
+    approved: "Jóváhagyva",
+    rejected: "Elutasítva"
+  };
+
+  entries.forEach(entry => {
+    const card = document.createElement("section");
+    card.className = "panel";
+    card.style.marginTop = "12px";
+
+    const top = document.createElement("div");
+    top.className = "row";
+    top.style.justifyContent = "space-between";
+    top.style.flexWrap = "wrap";
+
+    top.append(
+      makeText(
+        "strong",
+        (entry.nickname || "Névtelen") + " · " +
+        (typeNames[entry.feedback_type] || entry.feedback_type)
+      ),
+      makeText("span", statusNames[entry.status] || entry.status, "badge")
+    );
+
+    const mood = makeText("p", "Hangulat: " + (entry.mood || "–"));
+
+    const ratingValue = Math.max(0, Math.min(5, Number(entry.rating) || 0));
+    const rating = makeText(
+      "p",
+      "Értékelés: " + "★".repeat(ratingValue) + "☆".repeat(5 - ratingValue)
+    );
+
+    const message = makeText("p", "Üzenet: " + (entry.message || "–"));
+    const date = makeText("p", "Érkezett: " + formatDate(entry.created_at), "muted");
+    const awarded = makeText(
+      "p",
+      "Jóváírt pont: " + Number(entry.points_awarded || 0),
+      "muted"
+    );
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+    actions.style.flexWrap = "wrap";
+
+    const approve = makeText("button", "✅ Jóváhagyás +10 pont", "btn");
+    approve.type = "button";
+    approve.disabled = entry.status === "approved";
+
+    approve.onclick = async () => {
+      approve.disabled = true;
+
+      const { error: updateError } = await db
+        .from("feedback_entries")
+        .update({ status: "approved", points_awarded: 10 })
+        .eq("id", entry.id);
+
+      if (updateError) {
+        alert("Nem sikerült jóváhagyni: " + updateError.message);
+        approve.disabled = false;
+        return;
+      }
+
+      await refreshFeedback();
+    };
+
+    const reject = makeText("button", "✖ Elutasítás", "btn secondary");
+    reject.type = "button";
+    reject.disabled = entry.status === "rejected";
+
+    reject.onclick = async () => {
+      if (!confirm("Biztosan elutasítod ezt a visszajelzést?")) return;
+
+      reject.disabled = true;
+
+      const { error: updateError } = await db
+        .from("feedback_entries")
+        .update({ status: "rejected", points_awarded: 0 })
+        .eq("id", entry.id);
+
+      if (updateError) {
+        alert("Nem sikerült elutasítani: " + updateError.message);
+        reject.disabled = false;
+        return;
+      }
+
+      await refreshFeedback();
+    };
+
+    actions.append(approve, reject);
+    card.append(top, mood, rating, message, date, awarded, actions);
+    root.appendChild(card);
+  });
+}
 
 async function refreshDashboard() {
   await refreshProducts();
+  await refreshFeedback();
   await refreshOrders();
   await refreshAnalytics();
   await refreshCoupons();
@@ -612,6 +798,7 @@ $("logout").addEventListener("click", async () => {
 
 $("refreshOrders").addEventListener("click", refreshOrders);
 $("refreshAnalytics").addEventListener("click", refreshAnalytics);
+$("refreshFeedback").addEventListener("click", refreshFeedback);
 
 $("productForm").addEventListener("submit", async event => {
   event.preventDefault();
