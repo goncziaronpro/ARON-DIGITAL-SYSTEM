@@ -1,0 +1,933 @@
+
+
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ARON DIGITAL APP</title>
+  <meta name="theme-color" content="#101827">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ARON DIGITAL APP">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+
+  <link rel="stylesheet" href="style.css">
+
+<style>
+:root{--hg:#f4cf78;--hi:#a9e8ff;--hl:rgba(244,207,120,.22)}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(38,115,157,.20),transparent 34rem),radial-gradient(ellipse at 88% 18%,rgba(168,111,40,.16),transparent 30rem),linear-gradient(160deg,#080d18,#101827 58%,#080d18)!important;color:#f7f3e9}
+header{background:rgba(7,12,22,.88)!important;border-bottom:1px solid var(--hl);backdrop-filter:blur(16px)}
+.logo{background:linear-gradient(135deg,#fff0b8,#c9963d)!important;color:#172033!important;box-shadow:0 0 24px #f4cf7847!important}
+.hero{position:relative;overflow:hidden;isolation:isolate;padding:clamp(34px,6vw,76px)!important;border:1px solid var(--hl);border-radius:28px;background:radial-gradient(circle at 85% 12%,#f4cf7826,transparent 18rem),linear-gradient(135deg,rgba(17,35,52,.96),rgba(17,24,39,.94))!important;box-shadow:0 24px 70px #0004}
+.hero:after{content:"✦  ✧  ❄  ✧  ✦";position:absolute;right:5%;bottom:9%;color:#f4cf7852;font-size:clamp(24px,4vw,48px);letter-spacing:.3em;z-index:-1;pointer-events:none}
+.eyebrow{color:var(--hg)!important;letter-spacing:.16em}
+h1 .grad,.grad{background:linear-gradient(100deg,#fff2c4,#e9bd62 48%,#a9e8ff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+h1,h2,h3{color:#fff8e9}.muted{color:#b9c5d3!important}
+.notice,.panel,.product,#cartSection{background:rgba(18,27,43,.88)!important;border:1px solid var(--hl)!important;box-shadow:0 16px 48px #0003;border-radius:18px}
+.product{transition:transform .2s,border-color .2s,box-shadow .2s}.product:hover{transform:translateY(-4px);border-color:#f4cf788c!important;box-shadow:0 18px 45px #0005}
+.tag{color:#f7d98f!important;background:#f4cf781a!important;border:1px solid #f4cf7838}.price{color:var(--hg)!important}
+.btn{background:linear-gradient(110deg,#f7dfa0,#d5a84f)!important;color:#182033!important;border:1px solid #ffefbe59!important;box-shadow:0 8px 26px #c697412e;font-weight:800}
+.btn.secondary{background:#a9e8ff1a!important;color:#dff7ff!important;border:1px solid #a9e8ff47!important;box-shadow:none}
+input,select,textarea{background:#0b1422!important;color:#fff8e9!important;border:1px solid #a9e8ff3d!important;border-radius:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid #f4cf7873;border-color:#f4cf78!important}
+hr{border:0;border-top:1px solid var(--hl)}footer{color:#b9c5d3;border-top:1px solid var(--hl);background:#0509108c}
+.holiday-kicker{display:inline-flex;gap:8px;padding:8px 13px;border-radius:999px;color:#f7dfa0;background:#f4cf781a;border:1px solid #f4cf7847;font-size:.78rem;font-weight:800;letter-spacing:.12em}
+.holiday-title{margin:18px 0 10px;font-size:clamp(2rem,5vw,4.2rem);line-height:1.04;letter-spacing:-.04em}
+.countdown-wrap{margin-top:28px;max-width:620px;padding:18px;border:1px solid #a9e8ff2e;border-radius:18px;background:#050c1673}
+.countdown-label{color:var(--hi);font-size:.75rem;font-weight:800;letter-spacing:.16em;margin-bottom:12px}
+.countdown-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.countdown-card{text-align:center;padding:12px 6px;border-radius:13px;background:#ffffff0b;border:1px solid #f4cf7829}
+.countdown-number{display:block;color:#ffe5a4;font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.1;font-weight:900;font-variant-numeric:tabular-nums}
+.countdown-unit{display:block;margin-top:6px;color:#b9c5d3;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}
+.holiday-banner{margin:22px 0;padding:13px 16px;border-radius:14px;border:1px solid #8bd8ad40;background:#39855b1a;color:#c8f3d9;font-weight:700}
+#snowLayer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.snowflake{position:absolute;top:-24px;color:#eaf8ff;opacity:.72;text-shadow:0 0 8px #a9e8ffa6;animation:snowfall linear infinite;user-select:none}
+@keyframes snowfall{to{transform:translate3d(35px,110vh,0) rotate(360deg)}}
+@media(max-width:600px){.countdown-grid{gap:6px}.countdown-card{padding:10px 3px}.holiday-title{font-size:2.35rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}
+
+/* REALLY FUN FEEDBACK — PARTY MODE */
+.feedback-party{position:relative;overflow:hidden;border:2px solid #ff7acb!important;background:radial-gradient(circle at 8% 10%,#ff4fb533,transparent 28%),radial-gradient(circle at 92% 20%,#ffd16633,transparent 26%),linear-gradient(135deg,#24113d,#101b36 60%,#3b1747)!important;color:#fff!important}
+.feedback-party:before{content:"🎉 ✨ 🎈 🌈 🎊";display:block;text-align:center;font-size:clamp(20px,4vw,34px);letter-spacing:10px;margin-bottom:12px;animation:partyBob 3s ease-in-out infinite}
+@keyframes partyBob{50%{transform:translateY(-5px) rotate(-1deg)}}
+.feedback-party h2{color:#ffe28a!important}.feedback-party .muted{color:#eadcf8!important}
+.feedback-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0}
+.feedback-mood{border:1px solid #ffffff44!important;background:#ffffff14!important;color:#fff!important;border-radius:16px!important;padding:14px 8px!important;font-weight:800;cursor:pointer}
+.feedback-mood[aria-pressed="true"]{outline:3px solid #ffe28a;background:#ff4fb544!important;transform:translateY(-2px)}
+.feedback-points{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:8px 13px;background:#ffe28a;color:#27123d;font-weight:900}
+.feedback-party button[type=submit]{background:linear-gradient(100deg,#ff73c8,#ffd166)!important;color:#24113d!important}
+.feedback-admin-item{padding:14px;margin:10px 0;border:1px solid #a9e8ff44;border-radius:14px;background:#0b1422}
+
+
+/* ARON DIGITAL APP — PWA mobile layer */
+.install-app-btn{display:none;position:fixed;right:16px;bottom:18px;z-index:90;border:0;border-radius:999px;padding:13px 18px;font-weight:900;background:linear-gradient(110deg,#f7dfa0,#d5a84f);color:#182033;box-shadow:0 10px 32px #0008}
+@media(max-width:700px){
+  body{padding-bottom:76px}
+  header .nav{gap:10px}
+  header .nav .row{gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  header .brand{font-size:.92rem}
+  header .brand small{display:none}
+  header .nav .btn{padding:10px 12px;font-size:.82rem}
+  .install-app-btn{bottom:86px}
+}
+
+</style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+</head>
+<body>
+<button class="install-app-btn" id="installAppBtn" type="button">⬇ TELEPÍTÉS</button>
+<div id="snowLayer" aria-hidden="true"></div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <span class="logo">A</span>ARON DIGITAL
+      <small>WEBSHOP</small>
+    </a>
+    <div class="row">
+      <a class="btn secondary" href="studio.html">ARON DIGITAL STUDIO ↗</a>
+      <button class="btn" id="cartBtn">
+        Kosár (<span id="count">0</span>)
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">Kreatív digitális bolt</div>
+    <h1>Fedezz fel<br><span class="grad">valami újat.</span></h1>
+    <p class="muted">
+      Digitális ötletek, különleges termékek és kreatív meglepetések.
+      A kínálatot folyamatosan bővítjük.
+    </p>
+    <div class="notice">
+      FIZETÉS: KIZÁRÓLAG KÉSZPÉNZBEN, ÁTVÉTELKOR.<br>
+      SZÁLLÍTÁS: NAGYKOVÁCSI, REMETESZŐLŐS ÉS HŰVÖSVÖLGY.<br>
+      DIGITÁLIS TERMÉKEK: INGYENES SZÁLLÍTÁS.
+    </div>
+
+  </div>
+
+  <section class="holiday-banner">
+    🎄 <strong>CHRISTMAS &amp; NEW YEAR EDITION</strong> · 2026–2027
+    <span style="display:block;font-weight:500;margin-top:4px">Ünnepi hangulat, kreatív ajándékötletek és egy kis év végi varázslat az ARON DIGITAL világában.</span>
+  </section>
+
+  <section class="panel" id="newYearCountdown">
+    <div class="holiday-kicker">✨ NEXT CHAPTER · 2027</div>
+    <h2 class="holiday-title">Visszaszámlálás az új évig.</h2>
+    <p class="muted">Készüljünk együtt az új kezdetre! Az ARON DIGITAL már a 2027-es ötletekre hangolódik.</p>
+    <div class="countdown-wrap">
+      <div class="countdown-label">BOLDOG ÚJ ÉVET 2027!</div>
+      <div class="countdown-grid" aria-live="polite">
+        <div class="countdown-card"><span class="countdown-number" id="cdDays">--</span><span class="countdown-unit">Nap</span></div>
+        <div class="countdown-card"><span class="countdown-number" id="cdHours">--</span><span class="countdown-unit">Óra</span></div>
+        <div class="countdown-card"><span class="countdown-number" id="cdMinutes">--</span><span class="countdown-unit">Perc</span></div>
+        <div class="countdown-card"><span class="countdown-number" id="cdSeconds">--</span><span class="countdown-unit">Másodperc</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="row" style="justify-content:space-between">
+      <div>
+        <div class="eyebrow">THE SHOP</div>
+        <h2>Webshop kínálat</h2>
+      </div>
+      <span class="muted" id="status">Kapcsolódás…</span>
+    </div>
+
+    <div id="products" class="grid">
+      <p class="muted">Termékek betöltése…</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="eyebrow">CREATIVE UNIVERSE</div>
+    <h2>Érdekel valami más is?</h2>
+    <p class="muted">
+      Ismerd meg az ARON DIGITAL STUDIO különálló kreatív világát!
+    </p>
+    <a class="btn" href="studio.html">
+      Belépés az ARON DIGITAL STUDIO oldalára ↗
+    </a>
+  </section>
+
+  <section class="panel" id="cartSection">
+    <h2>🛒 Kosár</h2>
+    <div id="cart"></div>
+
+    <div class="notice">
+      <p>Termékek összesen: <b id="subtotal">0 Ft</b></p>
+      <p>Fizikai termékek: <b id="physicalCount">0 db</b></p>
+      <p>Digitális termékek: <b id="digitalCount">0 db</b></p>
+      <p>Szállítási díj: <b id="delivery">0 Ft</b></p>
+      <hr>
+      <h3>Fizetendő összesen: <span id="total">0 Ft</span></h3>
+      <p class="muted" id="deliveryInfo">
+        A digitális termékek szállítása ingyenes.
+      </p>
+    </div>
+
+    <h2>📦 Szállítási adatok</h2>
+
+    <form id="orderForm">
+
+      <label>Vásárló teljes neve</label>
+      <input id="customer" required>
+
+      <label>Telefonszám vagy e-mail</label>
+      <input id="contact" required>
+
+      <label>Átvételi körzet</label>
+      <select id="area" required>
+        <option value="">Válassz</option>
+        <option>Nagykovácsi</option>
+        <option>Remeteszőlős</option>
+        <option>Hűvösvölgy</option>
+      </select>
+
+      <label>Irányítószám</label>
+      <input id="postalCode" required>
+
+      <label>Település</label>
+      <input id="town" required>
+
+      <label>Utca, házszám</label>
+      <input id="street" required>
+
+      <label>Emelet, ajtó (nem kötelező)</label>
+      <input id="addressExtra">
+
+      <label>Megjegyzés</label>
+      <textarea id="note"></textarea>
+
+      <button class="btn" type="submit" id="submitOrder">
+        Rendelési igény elküldése
+      </button>
+
+    </form>
+
+    <p class="muted">
+      Fizetés kizárólag készpénzben, átvételkor.
+      Online fizetés nincs. A rendelést szülővel és az eladóval
+      egyeztessétek.
+    </p>
+  </section>
+
+
+
+<section class="panel feedback-party" id="feedbackCenter">
+  <div class="eyebrow">🎉 ARON DIGITAL COMMUNITY</div>
+  <h2>REALLY FUN FEEDBACK CENTER</h2>
+  <p class="muted">Mondd el, milyen volt az élmény! Minden visszajelzés segít, hogy még jobb legyen a webshop.</p>
+  <div class="feedback-points">🏆 Jutalompontok: jóváhagyás után</div>
+  <form id="feedbackForm">
+    <label for="feedbackType">Miben segítesz?</label>
+    <select id="feedbackType" required><option value="shop">Webshop élmény</option><option value="product">Termékértékelés</option><option value="bug">Hibabejelentés</option><option value="idea">Ötletláda</option><option value="poll">Party szavazás</option></select>
+    <label>Válaszd ki a hangulatod!</label>
+    <div class="feedback-grid" id="feedbackMoods">
+      <button class="feedback-mood" type="button" data-mood="😍 Imádom!" aria-pressed="false">😍<br>IMÁDOM!</button>
+      <button class="feedback-mood" type="button" data-mood="😎 Menő!" aria-pressed="false">😎<br>MENŐ!</button>
+      <button class="feedback-mood" type="button" data-mood="🤔 Lehet jobb" aria-pressed="false">🤔<br>LEHET JOBB</button>
+      <button class="feedback-mood" type="button" data-mood="🤯 WOW!" aria-pressed="false">🤯<br>WOW!</button>
+    </div>
+    <label for="feedbackRating">Értékelés</label>
+    <select id="feedbackRating"><option value="5">⭐⭐⭐⭐⭐ 5 – Szuper!</option><option value="4">⭐⭐⭐⭐ 4 – Nagyon jó</option><option value="3">⭐⭐⭐ 3 – Rendben</option><option value="2">⭐⭐ 2 – Lehet jobb</option><option value="1">⭐ 1 – Segítség kell</option></select>
+    <label for="feedbackMessage">Üzeneted</label>
+    <textarea id="feedbackMessage" rows="4" minlength="5" maxlength="1200" placeholder="Írd le az ötletedet, élményedet vagy a hibát..." required></textarea>
+    <label for="feedbackNickname">Becenév (nem kötelező)</label>
+    <input id="feedbackNickname" maxlength="40" placeholder="Pl. GamerÁron">
+    <button class="btn" type="submit" id="feedbackSubmit">🎊 VISSZAJELZÉS KÜLDÉSE</button>
+  </form>
+  <p class="muted" id="feedbackMessageStatus" aria-live="polite">A visszajelzéseket admin ellenőrzi. Jóváhagyás után 10 pont járhat. Kérjük, ne írj személyes vagy bizalmas adatot!</p>
+</section>
+
+  <section class="panel" id="trackingSection">
+    <div class="eyebrow">ORDER TRACKING</div>
+    <h2>🔎 Rendelés követése</h2>
+    <p class="muted">Írd be a rendeléshez kapott követőkódot, és megmutatjuk a rendelés állapotát.</p>
+    <form id="trackingForm">
+      <label for="trackingCode">Követőkód</label>
+      <input id="trackingCode" autocomplete="off" placeholder="Pl. A1B2C3D4E5F60789" required>
+      <button class="btn" type="submit" id="trackingButton">Rendelés keresése</button>
+    </form>
+    <div id="trackingResult" class="notice" style="display:none;margin-top:16px" aria-live="polite"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">© ARON DIGITAL · Önálló webshop</div>
+</footer>
+
+
+<script>
+// Hóesés és visszaszámláló – az eredeti webshopfunkcióktól külön.
+(function startHolidayEffects(){
+  const layer=document.getElementById("snowLayer");
+  if(layer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const symbols=["❄","✦","·"];
+    for(let i=0;i<28;i++){
+      const flake=document.createElement("span");
+      flake.className="snowflake";
+      flake.textContent=symbols[i%symbols.length];
+      flake.style.left=(Math.random()*100)+"%";
+      flake.style.fontSize=(9+Math.random()*13)+"px";
+      flake.style.animationDuration=(9+Math.random()*13)+"s";
+      flake.style.animationDelay=(-Math.random()*18)+"s";
+      flake.style.opacity=(.25+Math.random()*.6).toFixed(2);
+      layer.appendChild(flake);
+    }
+  }
+  const target=new Date("2027-01-01T00:00:00+01:00").getTime();
+  const ids=["cdDays","cdHours","cdMinutes","cdSeconds"];
+  function update(){
+    const left=Math.max(0,target-Date.now());
+    const vals=[Math.floor(left/86400000),Math.floor(left%86400000/3600000),Math.floor(left%3600000/60000),Math.floor(left%60000/1000)];
+    ids.forEach((id,i)=>{const el=document.getElementById(id);if(el)el.textContent=String(vals[i]).padStart(2,"0");});
+    if(left===0){const label=document.querySelector(".countdown-label");if(label)label.textContent="🎆 BOLDOG ÚJ ÉVET 2027! 🎆";}
+  }
+  update();window.setInterval(update,1000);
+})();
+</script>
+
+<script>
+const { createClient } = supabase;
+
+let db = null;
+let items = [];
+let cart = [];
+
+const CART_STORAGE_KEY = "aron_digital_cart_v1";
+
+const $ = id => document.getElementById(id);
+
+const money = n =>
+  new Intl.NumberFormat("hu-HU").format(n) + " Ft";
+
+function isDigital(product) {
+  return product.category === "Digitális termék";
+}
+
+// ----------------------------------
+// KOSÁR BETÖLTÉSE ÉS MENTÉSE
+// ----------------------------------
+
+function loadSavedCart() {
+  try {
+    const saved = localStorage.getItem(CART_STORAGE_KEY);
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    if (Array.isArray(parsed)) {
+      cart = parsed
+        .filter(item =>
+          item &&
+          item.id !== undefined &&
+          typeof item.name === "string" &&
+          Number.isFinite(Number(item.price)) &&
+          Number(item.qty) > 0
+        )
+        .map(item => ({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price),
+          qty: Math.min(10, Math.floor(Number(item.qty))),
+          category: item.category || ""
+        }));
+    }
+  } catch (error) {
+    cart = [];
+  }
+
+  let remaining = 20;
+
+  cart = cart.map(item => {
+    const qty = Math.min(item.qty, remaining);
+    remaining -= qty;
+    return { ...item, qty };
+  }).filter(item => item.qty > 0);
+}
+
+function saveCart() {
+  try {
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(cart)
+    );
+  } catch (error) {
+    console.error("Kosármentési hiba:", error);
+  }
+}
+
+// ----------------------------------
+// SUPABASE
+// ----------------------------------
+
+function setup() {
+  if (
+    !window.ARON_SUPABASE_URL ||
+    !window.ARON_SUPABASE_ANON_KEY ||
+    window.ARON_SUPABASE_URL.startsWith("IDE_") ||
+    window.ARON_SUPABASE_ANON_KEY.startsWith("IDE_")
+  ) {
+    $("status").textContent = "Supabase beállítás szükséges";
+    $("products").textContent =
+      "Még nincs összekötve az adatbázis.";
+    return false;
+  }
+
+  db = createClient(
+    window.ARON_SUPABASE_URL,
+    window.ARON_SUPABASE_ANON_KEY
+  );
+
+  return true;
+}
+
+// ----------------------------------
+// TERMÉKEK BETÖLTÉSE
+// ----------------------------------
+
+async function load() {
+  if (!setup()) return;
+
+  const { data, error } = await db
+    .from("products")
+    .select("*")
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("status").textContent = "Adatbázis-hiba";
+    $("products").textContent = error.message;
+    return;
+  }
+
+  items = data || [];
+
+  // Régi mentett kosarak kategóriájának frissítése
+  cart = cart.map(item => {
+    const currentProduct = items.find(
+      p => String(p.id) === String(item.id)
+    );
+
+    return {
+      ...item,
+      category: currentProduct
+        ? currentProduct.category
+        : item.category || "Fizikai termék"
+    };
+  });
+
+  saveCart();
+  renderCart();
+
+  $("status").textContent = items.length + " termék";
+
+  const root = $("products");
+  root.replaceChildren();
+
+  if (!items.length) {
+    root.textContent =
+      "Még nincs feltöltött termék. Hamarosan érkezik!";
+    return;
+  }
+
+  items.forEach(product => {
+    const el = document.createElement("article");
+    el.className = "product";
+
+    const emoji = document.createElement("div");
+    emoji.className = "emoji";
+    emoji.textContent = product.emoji || "✨";
+
+    const tag = document.createElement("div");
+    tag.className = "tag";
+    tag.textContent = product.category || "Termék";
+
+    const title = document.createElement("h3");
+    title.textContent = product.name;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent = product.description || "";
+
+    const row = document.createElement("div");
+    row.className = "row";
+    row.style.justifyContent = "space-between";
+
+    const price = document.createElement("b");
+    price.className = "price";
+    price.textContent = money(product.price);
+
+    const button = document.createElement("button");
+    button.className = "btn";
+    button.textContent = "Kosárba";
+
+    button.onclick = () => addToCart(product);
+
+    row.append(price, button);
+    el.append(emoji, tag, title, description, row);
+
+    root.appendChild(el);
+  });
+}
+
+// ----------------------------------
+// KOSÁR SZÁMÍTÁSOK
+// ----------------------------------
+
+function getTotalQuantity() {
+  return cart.reduce((sum, item) => sum + item.qty, 0);
+}
+
+function getPhysicalQuantity() {
+  return cart.reduce((sum, item) => {
+    return sum + (
+      isDigital(item) ? 0 : item.qty
+    );
+  }, 0);
+}
+
+function getDigitalQuantity() {
+  return cart.reduce((sum, item) => {
+    return sum + (
+      isDigital(item) ? item.qty : 0
+    );
+  }, 0);
+}
+
+function getSubtotal() {
+  return cart.reduce(
+    (sum, item) =>
+      sum + Number(item.price) * item.qty,
+    0
+  );
+}
+
+// ----------------------------------
+// SZÁLLÍTÁSI DÍJ
+// CSAK FIZIKAI TERMÉKEK ALAPJÁN
+// ----------------------------------
+
+function getDeliveryFee() {
+  const quantity = getPhysicalQuantity();
+
+  if (quantity === 0) return 0;
+  if (quantity <= 3) return 400;
+  if (quantity <= 7) return 800;
+  if (quantity <= 10) return 1200;
+  if (quantity <= 13) return 1400;
+  if (quantity <= 17) return 1800;
+  if (quantity <= 20) return 2100;
+
+  return 0;
+}
+
+// ----------------------------------
+// TERMÉK KOSÁRBA HELYEZÉSE
+// ----------------------------------
+
+function addToCart(product) {
+  const existing = cart.find(
+    item => String(item.id) === String(product.id)
+  );
+
+  if (getTotalQuantity() >= 20) {
+    alert("Egy rendelésben maximum 20 termék lehet!");
+    return;
+  }
+
+  if (existing && existing.qty >= 10) {
+    alert("Ebből a termékből maximum 10 darab rendelhető!");
+    return;
+  }
+
+  if (existing) {
+    existing.qty++;
+    existing.category = product.category || "Fizikai termék";
+  } else {
+    cart.push({
+      id: product.id,
+      name: product.name,
+      price: Number(product.price),
+      category: product.category || "Fizikai termék",
+      qty: 1
+    });
+  }
+
+  saveCart();
+  renderCart();
+}
+
+// ----------------------------------
+// DARABSZÁM MÓDOSÍTÁSA
+// ----------------------------------
+
+function changeQuantity(id, amount) {
+  const item = cart.find(
+    p => String(p.id) === String(id)
+  );
+
+  if (!item) return;
+
+  if (amount > 0) {
+    if (item.qty >= 10) {
+      alert("Egy termékből maximum 10 darab rendelhető!");
+      return;
+    }
+
+    if (getTotalQuantity() >= 20) {
+      alert("Egy rendelésben maximum 20 termék lehet!");
+      return;
+    }
+  }
+
+  item.qty += amount;
+
+  if (item.qty <= 0) {
+    cart = cart.filter(
+      p => String(p.id) !== String(id)
+    );
+  }
+
+  saveCart();
+  renderCart();
+}
+
+// ----------------------------------
+// KOSÁR MEGJELENÍTÉSE
+// ----------------------------------
+
+function renderCart() {
+  const root = $("cart");
+  root.replaceChildren();
+
+  if (!cart.length) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "A kosár üres.";
+    root.appendChild(empty);
+  }
+
+  cart.forEach(item => {
+    const line = document.createElement("div");
+    line.className = "admin-list";
+
+    const info = document.createElement("span");
+    info.textContent =
+      `${item.name} – ${money(item.price)} × ${item.qty} ` +
+      (isDigital(item) ? "💻 Digitális" : "📦 Fizikai");
+
+    const controls = document.createElement("div");
+    controls.className = "row";
+
+    const minus = document.createElement("button");
+    minus.className = "btn secondary";
+    minus.textContent = "−";
+    minus.onclick = () => changeQuantity(item.id, -1);
+
+    const quantity = document.createElement("b");
+    quantity.textContent = item.qty;
+
+    const plus = document.createElement("button");
+    plus.className = "btn secondary";
+    plus.textContent = "+";
+    plus.onclick = () => changeQuantity(item.id, 1);
+
+    controls.append(minus, quantity, plus);
+    line.append(info, controls);
+
+    root.appendChild(line);
+  });
+
+  const totalQuantity = getTotalQuantity();
+  const physicalQuantity = getPhysicalQuantity();
+  const digitalQuantity = getDigitalQuantity();
+
+  const subtotal = getSubtotal();
+  const delivery = getDeliveryFee();
+
+  $("count").textContent = totalQuantity;
+  $("subtotal").textContent = money(subtotal);
+  $("physicalCount").textContent = physicalQuantity + " db";
+  $("digitalCount").textContent = digitalQuantity + " db";
+  $("delivery").textContent = money(delivery);
+  $("total").textContent = money(subtotal + delivery);
+
+  if (physicalQuantity === 0 && digitalQuantity > 0) {
+    $("deliveryInfo").textContent =
+      "🎉 Csak digitális termékek! A szállítás teljesen ingyenes.";
+  } else if (physicalQuantity > 0 && digitalQuantity > 0) {
+    $("deliveryInfo").textContent =
+      "A digitális termékek ingyenesek. " +
+      "A szállítási díjat csak a " +
+      physicalQuantity +
+      " db fizikai termék alapján számoltuk.";
+  } else if (physicalQuantity > 0) {
+    $("deliveryInfo").textContent =
+      "Fizikai termékek szállítási díja: " + money(delivery);
+  } else {
+    $("deliveryInfo").textContent =
+      "A kosár üres. A digitális termékek szállítása ingyenes.";
+  }
+}
+
+// ----------------------------------
+// KOSÁR GOMB
+// ----------------------------------
+
+$("cartBtn").onclick = () => {
+  $("cartSection").scrollIntoView({
+    behavior: "smooth"
+  });
+};
+
+// ----------------------------------
+// RENDELÉS ELKÜLDÉSE
+// ----------------------------------
+
+$("orderForm").onsubmit = async event => {
+  event.preventDefault();
+
+  if (!cart.length) {
+    alert("A kosár üres.");
+    return;
+  }
+
+  if (!db) {
+    alert("Nincs Supabase-kapcsolat.");
+    return;
+  }
+
+  const totalQuantity = getTotalQuantity();
+
+  if (
+    totalQuantity > 20 ||
+    cart.some(item => item.qty > 10)
+  ) {
+    alert("A rendelési mennyiség nem megfelelő.");
+    return;
+  }
+
+  const subtotal = getSubtotal();
+  const physicalQuantity = getPhysicalQuantity();
+  const digitalQuantity = getDigitalQuantity();
+  const deliveryFee = getDeliveryFee();
+
+  const order = {
+    customer_name: $("customer").value.trim(),
+    contact: $("contact").value.trim(),
+    area: $("area").value,
+    postal_code: $("postalCode").value.trim(),
+    town: $("town").value.trim(),
+    street: $("street").value.trim(),
+    address_extra: $("addressExtra").value.trim(),
+    note: $("note").value.trim(),
+
+    items: cart.map(item => ({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      category: item.category,
+      quantity: item.qty
+    })),
+
+    subtotal: subtotal,
+    delivery_fee: deliveryFee,
+    total: subtotal + deliveryFee,
+    payment_method: "cash"
+  };
+
+  const button = $("submitOrder");
+  button.disabled = true;
+  button.textContent = "Rendelés küldése...";
+
+  try {
+    const { data: savedOrder, error } = await db
+      .from("orders")
+      .insert(order)
+      .select("order_number, tracking_code")
+      .single();
+
+    if (error) {
+      alert("Nem sikerült elküldeni a rendelést: " + error.message);
+      return;
+    }
+
+    alert(
+      "A rendelési igényt rögzítettük!\\n\\n" +
+      "Rendelési szám: " + (savedOrder?.order_number || "–") + "\\n" +
+      "KÖVETŐKÓD: " + (savedOrder?.tracking_code || "–") + "\\n\\n" +
+      "Őrizd meg a követőkódot a rendelés ellenőrzéséhez!\\n\\n" +
+      "Termékek: " + money(subtotal) + "\\n" +
+      "Fizikai termékek: " + physicalQuantity + " db\\n" +
+      "Digitális termékek: " + digitalQuantity + " db\\n" +
+      "Szállítás: " + money(deliveryFee) + "\\n" +
+      "Összesen: " + money(subtotal + deliveryFee)
+    );
+
+    cart = [];
+    saveCart();
+    renderCart();
+    event.target.reset();
+
+  } catch (error) {
+    alert("Hiba történt: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Rendelési igény elküldése";
+  }
+};
+
+
+// ----------------------------------
+// RENDELÉS KÖVETÉSE
+// ----------------------------------
+$("trackingForm").onsubmit = async event => {
+  event.preventDefault();
+
+  const code = $("trackingCode").value.trim();
+  const button = $("trackingButton");
+  const result = $("trackingResult");
+
+  if (!db) {
+    alert("Nincs Supabase-kapcsolat.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Keresés...";
+  result.style.display = "block";
+  result.textContent = "Rendelés keresése...";
+
+  try {
+    const { data, error } = await db.rpc("track_order", {
+      p_tracking_code: code
+    });
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      result.textContent = "Nem találtunk rendelést ezzel a követőkóddal. Ellenőrizd a kódot!";
+      return;
+    }
+
+    const order = data[0];
+    const date = order.created_at
+      ? new Date(order.created_at).toLocaleString("hu-HU")
+      : "Nincs adat";
+
+    result.replaceChildren();
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Rendelés megtalálva";
+
+    const number = document.createElement("p");
+    number.textContent = "Rendelési szám: " + (order.order_number || "—");
+
+    const status = document.createElement("p");
+    status.textContent = "Állapot: " + (order.status || "Feldolgozás alatt");
+
+    const created = document.createElement("p");
+    created.textContent = "Dátum: " + date;
+
+    const total = document.createElement("p");
+    total.textContent = "Végösszeg: " + money(Number(order.total || 0));
+
+    result.append(heading, number, status, created, total);
+  } catch (error) {
+    result.textContent = "Hiba történt a keresés közben: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Rendelés keresése";
+  }
+};
+
+
+// REALLY FUN FEEDBACK CENTER — publikus beküldés, admin jóváhagyással
+let selectedFeedbackMood = "";
+document.querySelectorAll(".feedback-mood").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedFeedbackMood = button.dataset.mood || "";
+    document.querySelectorAll(".feedback-mood").forEach(b => b.setAttribute("aria-pressed", String(b === button)));
+  });
+});
+$("feedbackForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = $("feedbackMessageStatus");
+  const button = $("feedbackSubmit");
+  if (!db) { status.textContent = "A visszajelző rendszer jelenleg nem elérhető."; return; }
+  if (!selectedFeedbackMood) { status.textContent = "Előbb válassz egy hangulatot! 😊"; return; }
+  button.disabled = true; button.textContent = "Küldés... 🎈";
+  try {
+    const { error } = await db.from("feedback_entries").insert({
+      feedback_type: $("feedbackType").value, mood: selectedFeedbackMood,
+      rating: Number($("feedbackRating").value), message: $("feedbackMessage").value.trim(),
+      nickname: $("feedbackNickname").value.trim() || null
+    });
+    if (error) throw error;
+    status.textContent = "🎉 Köszönjük! A visszajelzésed megérkezett, és ellenőrzésre vár. Jóváhagyás után 10 pontot kaphatsz!";
+    event.target.reset(); selectedFeedbackMood = "";
+    document.querySelectorAll(".feedback-mood").forEach(b => b.setAttribute("aria-pressed", "false"));
+  } catch (error) { status.textContent = "Nem sikerült elküldeni: " + error.message; }
+  finally { button.disabled = false; button.textContent = "🎊 VISSZAJELZÉS KÜLDÉSE"; }
+});
+
+// ----------------------------------
+// INDÍTÁS
+// ----------------------------------
+
+loadSavedCart();
+renderCart();
+load();
+
+
+// ARON DIGITAL APP — telepíthető webapp (PWA)
+(() => {
+  const installButton = document.getElementById("installAppBtn");
+  let installPrompt = null;
+
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+  if (installButton && !isStandalone) {
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.style.display = "block";
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) {
+        alert("iPhone/iPad: nyomd meg a Megosztás gombot, majd válaszd a „Főképernyőhöz adás” lehetőséget. Androidon a böngésző menüjében keresd a Telepítés lehetőséget.");
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.style.display = "none";
+    });
+  }
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(error => {
+        console.warn("PWA service worker registration failed:", error);
+      });
+    });
+  }
+})();
+
+</script>
+
+</body>
+</html>

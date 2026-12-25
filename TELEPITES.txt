@@ -1,0 +1,19 @@
+ARON DIGITAL APP — PWA csomag
+
+A csomag az ARON DIGITAL WEBSHOP meglévő index.html fájljának PWA-változatát tartalmazza.
+
+Feltöltés GitHubra:
+1. Készíts biztonsági másolatot a jelenlegi index.html fájlról.
+2. A ZIP-ben lévő index.html fájllal cseréld le a GitHub projekt gyökerében lévő index.html-t.
+3. Töltsd fel a manifest.json és sw.js fájlokat a projekt gyökerébe.
+4. Töltsd fel az icons mappát a három PNG ikonnal.
+5. A meglévő config.js, style.css, admin.html és studio.html fájlokat NE töröld és NE cseréld le.
+6. Commit / push után várd meg a Vercel deploymentet.
+7. Nyisd meg HTTPS-en a weboldalt, majd telepítsd:
+   - iPhone: Safari > Megosztás > Főképernyőhöz adás.
+   - Android: böngésző menü > Alkalmazás telepítése / Hozzáadás a kezdőképernyőhöz.
+
+Fontos:
+- A Supabase-kéréseket a service worker nem gyorsítótárazza.
+- Offline módban a rendelés leadása nem működik; internet szükséges.
+- Ez a csomag a legutóbb elérhető ARON DIGITAL indexfájlból készült.
