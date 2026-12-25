@@ -36,6 +36,45 @@
   #snowLayer{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
   .snowflake{position:absolute;top:-24px;color:#eaf8ff;opacity:.72;text-shadow:0 0 8px #a9e8ffa6;animation:snowfall linear infinite;user-select:none}
   @keyframes snowfall{to{transform:translate3d(35px,110vh,0) rotate(360deg)}}
+
+  /* REALLY FUN FEEDBACK — PARTY MODE */
+  .feedback-party{
+    position:relative;overflow:hidden;
+    border:2px solid #ff7acb!important;
+    background:
+      radial-gradient(circle at 8% 10%,#ff4fb533,transparent 28%),
+      radial-gradient(circle at 92% 20%,#ffd16633,transparent 26%),
+      linear-gradient(135deg,#24113d,#101b36 60%,#3b1747)!important;
+    color:#fff!important;
+  }
+  .feedback-party:before{
+    content:"🎉 ✨ 🎈 🌈 🎊";display:block;text-align:center;
+    font-size:clamp(20px,4vw,34px);letter-spacing:8px;margin-bottom:12px;
+  }
+  .feedback-party h2{color:#ffe28a!important}
+  .feedback-party .muted{color:#eadcf8!important}
+  .feedback-points{
+    display:inline-flex;border-radius:999px;padding:8px 13px;
+    background:#ffe28a;color:#27123d;font-weight:900;margin:12px 0;
+  }
+  .feedback-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));
+    gap:10px;margin:14px 0;
+  }
+  .feedback-mood{
+    border:1px solid #ffffff44!important;background:#ffffff14!important;
+    color:#fff!important;border-radius:16px!important;padding:14px 8px!important;
+    font-weight:800;cursor:pointer;
+  }
+  .feedback-mood[aria-pressed="true"]{
+    outline:3px solid #ffe28a;background:#ff4fb544!important;
+    transform:translateY(-2px);
+  }
+  .feedback-party button[type="submit"]{
+    background:linear-gradient(100deg,#ff73c8,#ffd166)!important;
+    color:#24113d!important;
+  }
+
   @media(max-width:600px){.countdown-grid{gap:6px}.countdown-card{padding:10px 3px}.holiday-title{font-size:2.35rem}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important}}
   </style>
@@ -197,6 +236,55 @@
     </p>
   </section>
 
+  <!-- ARON DIGITAL – REALLY FUN FEEDBACK CENTER -->
+  <section class="panel feedback-party" id="feedbackCenter">
+    <div class="eyebrow">🎉 ARON DIGITAL COMMUNITY</div>
+    <h2>REALLY FUN FEEDBACK CENTER</h2>
+    <p class="muted">Mondd el, milyen volt az élmény! Minden visszajelzés segít, hogy még jobb legyen a webshop.</p>
+    <div class="feedback-points">🏆 Jóváhagyás után 10 jutalompont járhat</div>
+
+    <form id="feedbackForm">
+      <label for="feedbackType">Miben segítesz?</label>
+      <select id="feedbackType" required>
+        <option value="shop">Webshop élmény</option>
+        <option value="product">Termékértékelés</option>
+        <option value="bug">Hibabejelentés</option>
+        <option value="idea">Ötletláda</option>
+        <option value="poll">Party szavazás</option>
+      </select>
+
+      <label>Válaszd ki a hangulatod!</label>
+      <div class="feedback-grid" id="feedbackMoods">
+        <button class="feedback-mood" type="button" data-mood="😍 Imádom!" aria-pressed="false">😍<br>IMÁDOM!</button>
+        <button class="feedback-mood" type="button" data-mood="😎 Menő!" aria-pressed="false">😎<br>MENŐ!</button>
+        <button class="feedback-mood" type="button" data-mood="🤔 Lehet jobb" aria-pressed="false">🤔<br>LEHET JOBB</button>
+        <button class="feedback-mood" type="button" data-mood="🤯 WOW!" aria-pressed="false">🤯<br>WOW!</button>
+      </div>
+
+      <label for="feedbackRating">Értékelés</label>
+      <select id="feedbackRating" required>
+        <option value="5">⭐⭐⭐⭐⭐ 5 – Szuper!</option>
+        <option value="4">⭐⭐⭐⭐ 4 – Nagyon jó</option>
+        <option value="3">⭐⭐⭐ 3 – Rendben</option>
+        <option value="2">⭐⭐ 2 – Lehet jobb</option>
+        <option value="1">⭐ 1 – Segítség kell</option>
+      </select>
+
+      <label for="feedbackMessage">Üzeneted</label>
+      <textarea id="feedbackMessage" rows="4" minlength="5" maxlength="1200"
+        placeholder="Írd le az ötletedet, élményedet vagy a hibát..." required></textarea>
+
+      <label for="feedbackNickname">Becenév (nem kötelező)</label>
+      <input id="feedbackNickname" maxlength="40" placeholder="Pl. GamerÁron">
+
+      <button class="btn" type="submit" id="feedbackSubmit">🎊 VISSZAJELZÉS KÜLDÉSE</button>
+    </form>
+    <p class="muted" id="feedbackMessageStatus" aria-live="polite">
+      A visszajelzéseket admin ellenőrzi. Jóváhagyás után 10 pont járhat.
+      Ne írj személyes vagy bizalmas adatot!
+    </p>
+  </section>
+
   <section class="panel" id="trackingSection">
     <div class="eyebrow">ORDER TRACKING</div>
     <h2>🔎 Rendelés követése</h2>
@@ -258,7 +346,6 @@
   window.setInterval(update,1000);
 })();
 </script>
-
 <script>
 const { createClient } = supabase;
 
@@ -707,8 +794,7 @@ $("removeCoupon").onclick = () => {
   $("removeCoupon").hidden = true;
   renderCart();
 };
-
-// RENDELÉS ELKÜLDÉSE
+  // RENDELÉS ELKÜLDÉSE
 
 $("orderForm").onsubmit = async event => {
   event.preventDefault();
@@ -882,6 +968,74 @@ $("trackingForm").onsubmit = async event => {
     button.textContent = "Rendelés keresése";
   }
 };
+
+// ============================================
+// REALLY FUN FEEDBACK CENTER
+// ============================================
+
+let selectedFeedbackMood = "";
+
+document.querySelectorAll(".feedback-mood").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedFeedbackMood = button.dataset.mood;
+
+    document.querySelectorAll(".feedback-mood").forEach(b => {
+      b.setAttribute("aria-pressed", String(b === button));
+    });
+  });
+});
+
+$("feedbackForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const status = $("feedbackMessageStatus");
+  const button = $("feedbackSubmit");
+
+  if (!selectedFeedbackMood) {
+    status.textContent = "Válassz először egy hangulatot! 😊";
+    return;
+  }
+
+  if (!db) {
+    status.textContent = "Nincs Supabase-kapcsolat. Próbáld újra később.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "KÜLDÉS...";
+
+  try {
+    const { error } = await db
+      .from("feedback_entries")
+      .insert({
+        feedback_type: $("feedbackType").value,
+        mood: selectedFeedbackMood,
+        rating: Number($("feedbackRating").value),
+        message: $("feedbackMessage").value.trim(),
+        nickname: $("feedbackNickname").value.trim() || null
+      });
+
+    if (error) throw error;
+
+    status.textContent =
+      "🎉 Köszönjük! A visszajelzésed sikeresen megérkezett. Admin ellenőrzi.";
+
+    $("feedbackForm").reset();
+    selectedFeedbackMood = "";
+
+    document.querySelectorAll(".feedback-mood").forEach(b => {
+      b.setAttribute("aria-pressed", "false");
+    });
+
+  } catch (error) {
+    console.error("Feedback submit error:", error);
+    status.textContent =
+      "Hiba történt a küldéskor: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = "🎊 VISSZAJELZÉS KÜLDÉSE";
+  }
+});
 
 // INDÍTÁS
 
