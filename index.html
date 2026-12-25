@@ -1,4 +1,5 @@
 
+
 <!doctype html>
 <html lang="hu">
 <head>
@@ -37,7 +38,8 @@
     </p>
     <div class="notice">
       FIZETÉS: KIZÁRÓLAG KÉSZPÉNZBEN, ÁTVÉTELKOR.<br>
-      SZÁLLÍTÁS: NAGYKOVÁCSI, REMETESZŐLŐS ÉS HŰVÖSVÖLGY.
+      SZÁLLÍTÁS: NAGYKOVÁCSI, REMETESZŐLŐS ÉS HŰVÖSVÖLGY.<br>
+      DIGITÁLIS TERMÉKEK: INGYENES SZÁLLÍTÁS.
     </div>
   </div>
 
@@ -49,6 +51,7 @@
       </div>
       <span class="muted" id="status">Kapcsolódás…</span>
     </div>
+
     <div id="products" class="grid">
       <p class="muted">Termékek betöltése…</p>
     </div>
@@ -71,17 +74,20 @@
 
     <div class="notice">
       <p>Termékek összesen: <b id="subtotal">0 Ft</b></p>
+      <p>Fizikai termékek: <b id="physicalCount">0 db</b></p>
+      <p>Digitális termékek: <b id="digitalCount">0 db</b></p>
       <p>Szállítási díj: <b id="delivery">0 Ft</b></p>
       <hr>
       <h3>Fizetendő összesen: <span id="total">0 Ft</span></h3>
       <p class="muted" id="deliveryInfo">
-        A szállítási díj a kosárban lévő darabszámtól függ.
+        A digitális termékek szállítása ingyenes.
       </p>
     </div>
 
     <h2>📦 Szállítási adatok</h2>
 
     <form id="orderForm">
+
       <label>Vásárló teljes neve</label>
       <input id="customer" required>
 
@@ -111,9 +117,10 @@
       <label>Megjegyzés</label>
       <textarea id="note"></textarea>
 
-      <button class="btn" type="submit">
+      <button class="btn" type="submit" id="submitOrder">
         Rendelési igény elküldése
       </button>
+
     </form>
 
     <p class="muted">
@@ -143,32 +150,42 @@ const $ = id => document.getElementById(id);
 const money = n =>
   new Intl.NumberFormat("hu-HU").format(n) + " Ft";
 
-// Kosár betöltése a böngésző mentéséből
+function isDigital(product) {
+  return product.category === "Digitális termék";
+}
+
+// ----------------------------------
+// KOSÁR BETÖLTÉSE ÉS MENTÉSE
+// ----------------------------------
+
 function loadSavedCart() {
   try {
     const saved = localStorage.getItem(CART_STORAGE_KEY);
     const parsed = saved ? JSON.parse(saved) : [];
 
     if (Array.isArray(parsed)) {
-      cart = parsed.filter(item =>
-        item &&
-        item.id !== undefined &&
-        typeof item.name === "string" &&
-        Number.isFinite(Number(item.price)) &&
-        Number(item.qty) > 0
-      ).map(item => ({
-        id: item.id,
-        name: item.name,
-        price: Number(item.price),
-        qty: Math.min(10, Math.floor(Number(item.qty)))
-      }));
+      cart = parsed
+        .filter(item =>
+          item &&
+          item.id !== undefined &&
+          typeof item.name === "string" &&
+          Number.isFinite(Number(item.price)) &&
+          Number(item.qty) > 0
+        )
+        .map(item => ({
+          id: item.id,
+          name: item.name,
+          price: Number(item.price),
+          qty: Math.min(10, Math.floor(Number(item.qty))),
+          category: item.category || ""
+        }));
     }
   } catch (error) {
     cart = [];
   }
 
-  // A teljes kosár maximum 20 darab lehet
   let remaining = 20;
+
   cart = cart.map(item => {
     const qty = Math.min(item.qty, remaining);
     remaining -= qty;
@@ -177,18 +194,30 @@ function loadSavedCart() {
 }
 
 function saveCart() {
-  localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  try {
+    localStorage.setItem(
+      CART_STORAGE_KEY,
+      JSON.stringify(cart)
+    );
+  } catch (error) {
+    console.error("Kosármentési hiba:", error);
+  }
 }
+
+// ----------------------------------
+// SUPABASE
+// ----------------------------------
 
 function setup() {
   if (
     !window.ARON_SUPABASE_URL ||
     !window.ARON_SUPABASE_ANON_KEY ||
-    window.ARON_SUPABASE_URL.startsWith("IDE_")
+    window.ARON_SUPABASE_URL.startsWith("IDE_") ||
+    window.ARON_SUPABASE_ANON_KEY.startsWith("IDE_")
   ) {
     $("status").textContent = "Supabase beállítás szükséges";
-    $("products").innerHTML =
-      '<p class="muted">Még nincs összekötve az adatbázis.</p>';
+    $("products").textContent =
+      "Még nincs összekötve az adatbázis.";
     return false;
   }
 
@@ -199,6 +228,10 @@ function setup() {
 
   return true;
 }
+
+// ----------------------------------
+// TERMÉKEK BETÖLTÉSE
+// ----------------------------------
 
 async function load() {
   if (!setup()) return;
@@ -211,39 +244,58 @@ async function load() {
 
   if (error) {
     $("status").textContent = "Adatbázis-hiba";
+    $("products").textContent = error.message;
     return;
   }
 
   items = data || [];
+
+  // Régi mentett kosarak kategóriájának frissítése
+  cart = cart.map(item => {
+    const currentProduct = items.find(
+      p => String(p.id) === String(item.id)
+    );
+
+    return {
+      ...item,
+      category: currentProduct
+        ? currentProduct.category
+        : item.category || "Fizikai termék"
+    };
+  });
+
+  saveCart();
+  renderCart();
+
   $("status").textContent = items.length + " termék";
 
   const root = $("products");
-  root.innerHTML = "";
+  root.replaceChildren();
 
   if (!items.length) {
-    root.innerHTML =
-      '<p class="muted">Még nincs feltöltött termék. Hamarosan érkezik!</p>';
+    root.textContent =
+      "Még nincs feltöltött termék. Hamarosan érkezik!";
     return;
   }
 
-  items.forEach(p => {
+  items.forEach(product => {
     const el = document.createElement("article");
     el.className = "product";
 
     const emoji = document.createElement("div");
     emoji.className = "emoji";
-    emoji.textContent = p.emoji || "✨";
+    emoji.textContent = product.emoji || "✨";
 
     const tag = document.createElement("div");
     tag.className = "tag";
-    tag.textContent = p.category || "Termék";
+    tag.textContent = product.category || "Termék";
 
     const title = document.createElement("h3");
-    title.textContent = p.name;
+    title.textContent = product.name;
 
     const description = document.createElement("p");
     description.className = "muted";
-    description.textContent = p.description || "";
+    description.textContent = product.description || "";
 
     const row = document.createElement("div");
     row.className = "row";
@@ -251,32 +303,61 @@ async function load() {
 
     const price = document.createElement("b");
     price.className = "price";
-    price.textContent = money(p.price);
+    price.textContent = money(product.price);
 
     const button = document.createElement("button");
     button.className = "btn";
     button.textContent = "Kosárba";
-    button.onclick = () => addToCart(p);
+
+    button.onclick = () => addToCart(product);
 
     row.append(price, button);
     el.append(emoji, tag, title, description, row);
+
     root.appendChild(el);
   });
 }
+
+// ----------------------------------
+// KOSÁR SZÁMÍTÁSOK
+// ----------------------------------
 
 function getTotalQuantity() {
   return cart.reduce((sum, item) => sum + item.qty, 0);
 }
 
+function getPhysicalQuantity() {
+  return cart.reduce((sum, item) => {
+    return sum + (
+      isDigital(item) ? 0 : item.qty
+    );
+  }, 0);
+}
+
+function getDigitalQuantity() {
+  return cart.reduce((sum, item) => {
+    return sum + (
+      isDigital(item) ? item.qty : 0
+    );
+  }, 0);
+}
+
 function getSubtotal() {
   return cart.reduce(
-    (sum, item) => sum + Number(item.price) * item.qty,
+    (sum, item) =>
+      sum + Number(item.price) * item.qty,
     0
   );
 }
 
-// Szállítási díjak a darabszám alapján
-function getDeliveryFee(quantity) {
+// ----------------------------------
+// SZÁLLÍTÁSI DÍJ
+// CSAK FIZIKAI TERMÉKEK ALAPJÁN
+// ----------------------------------
+
+function getDeliveryFee() {
+  const quantity = getPhysicalQuantity();
+
   if (quantity === 0) return 0;
   if (quantity <= 3) return 400;
   if (quantity <= 7) return 800;
@@ -284,11 +365,18 @@ function getDeliveryFee(quantity) {
   if (quantity <= 13) return 1400;
   if (quantity <= 17) return 1800;
   if (quantity <= 20) return 2100;
+
   return 0;
 }
 
+// ----------------------------------
+// TERMÉK KOSÁRBA HELYEZÉSE
+// ----------------------------------
+
 function addToCart(product) {
-  const existing = cart.find(item => item.id === product.id);
+  const existing = cart.find(
+    item => String(item.id) === String(product.id)
+  );
 
   if (getTotalQuantity() >= 20) {
     alert("Egy rendelésben maximum 20 termék lehet!");
@@ -302,11 +390,13 @@ function addToCart(product) {
 
   if (existing) {
     existing.qty++;
+    existing.category = product.category || "Fizikai termék";
   } else {
     cart.push({
       id: product.id,
       name: product.name,
       price: Number(product.price),
+      category: product.category || "Fizikai termék",
       qty: 1
     });
   }
@@ -315,8 +405,15 @@ function addToCart(product) {
   renderCart();
 }
 
+// ----------------------------------
+// DARABSZÁM MÓDOSÍTÁSA
+// ----------------------------------
+
 function changeQuantity(id, amount) {
-  const item = cart.find(p => String(p.id) === String(id));
+  const item = cart.find(
+    p => String(p.id) === String(id)
+  );
+
   if (!item) return;
 
   if (amount > 0) {
@@ -334,19 +431,28 @@ function changeQuantity(id, amount) {
   item.qty += amount;
 
   if (item.qty <= 0) {
-    cart = cart.filter(p => String(p.id) !== String(id));
+    cart = cart.filter(
+      p => String(p.id) !== String(id)
+    );
   }
 
   saveCart();
   renderCart();
 }
 
+// ----------------------------------
+// KOSÁR MEGJELENÍTÉSE
+// ----------------------------------
+
 function renderCart() {
   const root = $("cart");
-  root.innerHTML = "";
+  root.replaceChildren();
 
   if (!cart.length) {
-    root.innerHTML = '<p class="muted">A kosár üres.</p>';
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "A kosár üres.";
+    root.appendChild(empty);
   }
 
   cart.forEach(item => {
@@ -355,7 +461,8 @@ function renderCart() {
 
     const info = document.createElement("span");
     info.textContent =
-      item.name + " – " + money(item.price) + " × " + item.qty;
+      `${item.name} – ${money(item.price)} × ${item.qty} ` +
+      (isDigital(item) ? "💻 Digitális" : "📦 Fizikai");
 
     const controls = document.createElement("div");
     controls.className = "row";
@@ -375,29 +482,56 @@ function renderCart() {
 
     controls.append(minus, quantity, plus);
     line.append(info, controls);
+
     root.appendChild(line);
   });
 
-  const quantity = getTotalQuantity();
-  const subtotal = getSubtotal();
-  const delivery = getDeliveryFee(quantity);
+  const totalQuantity = getTotalQuantity();
+  const physicalQuantity = getPhysicalQuantity();
+  const digitalQuantity = getDigitalQuantity();
 
-  $("count").textContent = quantity;
+  const subtotal = getSubtotal();
+  const delivery = getDeliveryFee();
+
+  $("count").textContent = totalQuantity;
   $("subtotal").textContent = money(subtotal);
+  $("physicalCount").textContent = physicalQuantity + " db";
+  $("digitalCount").textContent = digitalQuantity + " db";
   $("delivery").textContent = money(delivery);
   $("total").textContent = money(subtotal + delivery);
 
-  $("deliveryInfo").textContent = quantity
-    ? quantity + " db termék – szállítási díj: " + money(delivery)
-    : "A szállítási díj a kosárban lévő darabszámtól függ.";
+  if (physicalQuantity === 0 && digitalQuantity > 0) {
+    $("deliveryInfo").textContent =
+      "🎉 Csak digitális termékek! A szállítás teljesen ingyenes.";
+  } else if (physicalQuantity > 0 && digitalQuantity > 0) {
+    $("deliveryInfo").textContent =
+      "A digitális termékek ingyenesek. " +
+      "A szállítási díjat csak a " +
+      physicalQuantity +
+      " db fizikai termék alapján számoltuk.";
+  } else if (physicalQuantity > 0) {
+    $("deliveryInfo").textContent =
+      "Fizikai termékek szállítási díja: " + money(delivery);
+  } else {
+    $("deliveryInfo").textContent =
+      "A kosár üres. A digitális termékek szállítása ingyenes.";
+  }
 }
 
-// Kosár megnyitása
+// ----------------------------------
+// KOSÁR GOMB
+// ----------------------------------
+
 $("cartBtn").onclick = () => {
-  $("cartSection").scrollIntoView({ behavior: "smooth" });
+  $("cartSection").scrollIntoView({
+    behavior: "smooth"
+  });
 };
 
-// Rendelés elküldése
+// ----------------------------------
+// RENDELÉS ELKÜLDÉSE
+// ----------------------------------
+
 $("orderForm").onsubmit = async event => {
   event.preventDefault();
 
@@ -407,19 +541,24 @@ $("orderForm").onsubmit = async event => {
   }
 
   if (!db) {
-    alert("Előbb össze kell kötni a Supabase adatbázissal.");
+    alert("Nincs Supabase-kapcsolat.");
     return;
   }
 
-  const quantity = getTotalQuantity();
+  const totalQuantity = getTotalQuantity();
 
-  if (quantity > 20 || cart.some(item => item.qty > 10)) {
+  if (
+    totalQuantity > 20 ||
+    cart.some(item => item.qty > 10)
+  ) {
     alert("A rendelési mennyiség nem megfelelő.");
     return;
   }
 
   const subtotal = getSubtotal();
-  const deliveryFee = getDeliveryFee(quantity);
+  const physicalQuantity = getPhysicalQuantity();
+  const digitalQuantity = getDigitalQuantity();
+  const deliveryFee = getDeliveryFee();
 
   const order = {
     customer_name: $("customer").value.trim(),
@@ -435,6 +574,7 @@ $("orderForm").onsubmit = async event => {
       id: item.id,
       name: item.name,
       price: item.price,
+      category: item.category,
       quantity: item.qty
     })),
 
@@ -444,36 +584,52 @@ $("orderForm").onsubmit = async event => {
     payment_method: "cash"
   };
 
-  const button = event.submitter;
-  if (button) button.disabled = true;
+  const button = $("submitOrder");
+  button.disabled = true;
+  button.textContent = "Rendelés küldése...";
 
-  const { error } = await db.from("orders").insert(order);
+  try {
+    const { error } = await db
+      .from("orders")
+      .insert(order);
 
-  if (button) button.disabled = false;
+    if (error) {
+      alert("Nem sikerült elküldeni a rendelést: " + error.message);
+      return;
+    }
 
-  if (error) {
-    alert("Nem sikerült elküldeni a rendelést: " + error.message);
-    return;
+    alert(
+      "A rendelési igényt rögzítettük!\n\n" +
+      "Termékek: " + money(subtotal) + "\n" +
+      "Fizikai termékek: " + physicalQuantity + " db\n" +
+      "Digitális termékek: " + digitalQuantity + " db\n" +
+      "Szállítás: " + money(deliveryFee) + "\n" +
+      "Összesen: " + money(subtotal + deliveryFee)
+    );
+
+    cart = [];
+    saveCart();
+    renderCart();
+    event.target.reset();
+
+  } catch (error) {
+    alert("Hiba történt: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Rendelési igény elküldése";
   }
-
-  alert(
-    "A rendelési igényt rögzítettük!\n" +
-    "Termékek: " + money(subtotal) + "\n" +
-    "Szállítás: " + money(deliveryFee) + "\n" +
-    "Összesen: " + money(subtotal + deliveryFee)
-  );
-
-  cart = [];
-  saveCart();
-  renderCart();
-  event.target.reset();
 };
 
-// Indítás
+// ----------------------------------
+// INDÍTÁS
+// ----------------------------------
+
 loadSavedCart();
 renderCart();
 load();
+
 </script>
 
 </body>
 </html>
+
