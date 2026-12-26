@@ -752,11 +752,12 @@ $("orderForm").onsubmit = async event => {
   button.textContent = "Rendelés küldése...";
 
   try {
-    const { data: savedOrder, error } = await db
+    // Fontos: vendégként csak INSERT jogosultság van az orders táblán.
+    // Ezért itt NEM kérünk vissza SELECT-et (.select/.single),
+    // így a vásárlók nem kapnak olvasási hozzáférést más rendelésekhez.
+    const { error } = await db
       .from("orders")
-      .insert(order)
-      .select("order_number, tracking_code")
-      .single();
+      .insert(order);
 
     if (error) {
       alert("Nem sikerült elküldeni a rendelést: " + error.message);
@@ -764,10 +765,9 @@ $("orderForm").onsubmit = async event => {
     }
 
     alert(
-      "A rendelési igényt rögzítettük!\\n\\n" +
-      "Rendelési szám: " + (savedOrder?.order_number || "–") + "\\n" +
-      "KÖVETŐKÓD: " + (savedOrder?.tracking_code || "–") + "\\n\\n" +
-      "Őrizd meg a követőkódot a rendelés ellenőrzéséhez!\\n\\n" +
+      "A rendelési igényt sikeresen elküldtük!\\n\\n" +
+      "A rendelés beérkezett az ARON DIGITAL admin felületére.\\n" +
+      "A rendelés azonosítóját és további részleteit az eladóval történő egyeztetéskor kapod meg.\\n\\n" +
       "Termékek: " + money(subtotal) + "\\n" +
       "Fizikai termékek: " + physicalQuantity + " db\\n" +
       "Digitális termékek: " + digitalQuantity + " db\\n" +
