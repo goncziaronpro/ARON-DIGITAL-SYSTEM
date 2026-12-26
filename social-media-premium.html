@@ -139,7 +139,7 @@ button {
   font-size:15px;
   cursor:pointer;
 }
-button:disabled { opacity:.6; }
+button:disabled { opacity:.6; cursor:not-allowed; }
 .note { font-size:12px; color:var(--muted); line-height:1.6; }
 .success {
   display:none;
@@ -147,6 +147,15 @@ button:disabled { opacity:.6; }
   border:1px solid #28795c;
   padding:14px;
   border-radius:12px;
+  line-height:1.6;
+}
+.error {
+  display:none;
+  background:#3a1820;
+  border:1px solid #a84255;
+  padding:14px;
+  border-radius:12px;
+  line-height:1.6;
 }
 footer { padding:28px 0; color:var(--muted); font-size:12px; }
 @media(max-width:720px) {
@@ -231,12 +240,15 @@ footer { padding:28px 0; color:var(--muted); font-size:12px; }
 
 <label>
   Név / vállalkozás neve
-  <input name="name" required placeholder="Pl. Minta Márka">
+  <input name="name" required maxlength="120"
+         placeholder="Pl. Minta Márka">
 </label>
 
 <label>
   E-mail-cím
-  <input name="email" type="email" required placeholder="nev@email.hu">
+  <input name="email" type="email" required maxlength="254"
+         autocomplete="email"
+         placeholder="nev@email.hu">
 </label>
 
 <label>Platformok</label>
@@ -250,7 +262,8 @@ footer { padding:28px 0; color:var(--muted); font-size:12px; }
 
 <label>
   Iparág / téma
-  <input name="industry" placeholder="Pl. vendéglátás, gaming">
+  <input name="industry" maxlength="150"
+         placeholder="Pl. vendéglátás, gaming">
 </label>
 
 <label>
@@ -266,14 +279,16 @@ footer { padding:28px 0; color:var(--muted); font-size:12px; }
 
 <label>
   Rövid leírás
-  <textarea name="details" placeholder="Milyen stílust, témákat vagy tartalmakat szeretnél?"></textarea>
+  <textarea name="details" maxlength="3000"
+    placeholder="Milyen stílust, témákat vagy tartalmakat szeretnél?"></textarea>
 </label>
 
 <button type="submit" id="submitBtn">
   MEGRENDELÉSI IGÉNY ELKÜLDÉSE →
 </button>
 
-<div class="success" id="success"></div>
+<div class="success" id="success" role="status" aria-live="polite"></div>
+<div class="error" id="error" role="alert" aria-live="assertive"></div>
 
 <p class="note">
   Ár: 4 000 Ft. A végleges tartalommennyiséget és
@@ -288,10 +303,14 @@ footer { padding:28px 0; color:var(--muted); font-size:12px; }
 </div>
 
 <script>
-const db = supabase.createClient(
-  window.ARON_SUPABASE_URL,
-  window.ARON_SUPABASE_ANON_KEY
-);
+const supabaseUrl = window.ARON_SUPABASE_URL;
+const supabaseKey = window.ARON_SUPABASE_ANON_KEY;
+
+if (!supabaseUrl || !supabaseKey) {
+  console.error("Hiányzik a Supabase URL vagy anon kulcs a config.js fájlból.");
+}
+
+const db = window.supabase.createClient(supabaseUrl, supabaseKey);
 
 document.getElementById("brief").addEventListener("submit", async function(e) {
   e.preventDefault();
@@ -300,6 +319,13 @@ document.getElementById("brief").addEventListener("submit", async function(e) {
   const f = new FormData(form);
   const platforms = f.getAll("platform");
 
+  const success = document.getElementById("success");
+  const errorBox = document.getElementById("error");
+  const button = document.getElementById("submitBtn");
+
+  success.style.display = "none";
+  errorBox.style.display = "none";
+
   if (platforms.length === 0) {
     alert("Válassz legalább egy platformot!");
     return;
@@ -307,6 +333,16 @@ document.getElementById("brief").addEventListener("submit", async function(e) {
 
   const name = String(f.get("name") || "").trim();
   const email = String(f.get("email") || "").trim();
+
+  if (!name || !email) {
+    alert("Add meg a nevedet és az e-mail-címedet!");
+    return;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    alert("Kérlek, érvényes e-mail-címet adj meg!");
+    return;
+  }
 
   const briefText = [
     "SZOLGÁLTATÁS: SOCIAL MEDIA PREMIUM",
@@ -330,40 +366,41 @@ document.getElementById("brief").addEventListener("submit", async function(e) {
     }],
     subtotal: 4000,
     delivery_fee: 0,
-    total: 4000,
-    payment_method: "Egyeztetés után"
+    total: 4000
+    // A payment_method mezőt szándékosan kihagyjuk:
+    // az adatbázis alapértelmezett értékét használja.
   };
-
-  const button = document.getElementById("submitBtn");
-  const success = document.getElementById("success");
 
   button.disabled = true;
   button.textContent = "MEGRENDELÉS RÖGZÍTÉSE...";
 
   try {
-    const { data, error } = await db
+    if (!supabaseUrl || !supabaseKey) {
+      throw new Error("Hiányzik a Supabase konfiguráció.");
+    }
+
+    // Csak INSERT: nem kérünk vissza rendelési adatokat.
+    const { error } = await db
       .from("orders")
-      .insert(order)
-      .select("order_number, tracking_code")
-      .single();
+      .insert(order);
 
     if (error) throw error;
 
     success.style.display = "block";
     success.textContent =
-      "Sikeres megrendelés! A rendelés bekerült az ARON DIGITAL admin rendszerébe. " +
-      "Rendelési szám: " + (data?.order_number || "–");
+      "Sikeres megrendelési igény! A kérésed beérkezett az ARON DIGITAL rendszerébe. " +
+      "A részletekkel kapcsolatban a megadott e-mail-címen keresünk.";
 
     form.reset();
-    button.textContent = "MEGRENDELÉS RÖGZÍTVE ✓";
+    button.textContent = "MEGRENDELÉS ELKÜLDVE ✓";
 
-  } catch (error) {
-    console.error(error);
-    alert(
-      "Nem sikerült rögzíteni a rendelést: " +
-      error.message +
-      "\nEllenőrizd az orders tábla jogosultságait és RLS-szabályait."
-    );
+  } catch (err) {
+    console.error("SOCIAL MEDIA PREMIUM rendelési hiba:", err);
+
+    errorBox.style.display = "block";
+    errorBox.textContent =
+      "Nem sikerült rögzíteni a megrendelést: " +
+      (err.message || "Ismeretlen hiba.");
 
     button.disabled = false;
     button.textContent = "MEGRENDELÉSI IGÉNY ELKÜLDÉSE →";
