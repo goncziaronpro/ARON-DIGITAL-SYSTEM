@@ -1,19 +1,13 @@
-ARON DIGITAL APP — PWA csomag
+ARON DIGITAL — SOCIAL MEDIA PREMIUM
 
-A csomag az ARON DIGITAL WEBSHOP meglévő index.html fájljának PWA-változatát tartalmazza.
+1. Töltsd fel a social-media-premium.html fájlt a GitHub projekt gyökerébe.
+2. A webshopban hozz létre egy terméket:
+   Név: SOCIAL MEDIA PREMIUM
+   Ár: 4000
+   Kategória: Szolgáltatás
+   Leírás: Közösségimédia-tartalomtervezés és -készítés Instagram, TikTok, Facebook, YouTube és Pinterest platformokra.
+3. A termékhez add meg ezt az oldalt: ./social-media-premium.html
 
-Feltöltés GitHubra:
-1. Készíts biztonsági másolatot a jelenlegi index.html fájlról.
-2. A ZIP-ben lévő index.html fájllal cseréld le a GitHub projekt gyökerében lévő index.html-t.
-3. Töltsd fel a manifest.json és sw.js fájlokat a projekt gyökerébe.
-4. Töltsd fel az icons mappát a három PNG ikonnal.
-5. A meglévő config.js, style.css, admin.html és studio.html fájlokat NE töröld és NE cseréld le.
-6. Commit / push után várd meg a Vercel deploymentet.
-7. Nyisd meg HTTPS-en a weboldalt, majd telepítsd:
-   - iPhone: Safari > Megosztás > Főképernyőhöz adás.
-   - Android: böngésző menü > Alkalmazás telepítése / Hozzáadás a kezdőképernyőhöz.
-
-Fontos:
-- A Supabase-kéréseket a service worker nem gyorsítótárazza.
-- Offline módban a rendelés leadása nem működik; internet szükséges.
-- Ez a csomag a legutóbb elérhető ARON DIGITAL indexfájlból készült.
+Ez egy külön szolgáltatásoldal, nem módosítja a Supabase adatbázist.
+Az ajánlatkérő e-mail címzettje jelenleg aron.digital.system@gmail.com — ellenőrizd, és szükség esetén írd át a HTML-ben.
+A 4 000 Ft-os ár rögzített, de a pontos mennyiséget és határidőt a megrendelés elfogadásakor egyeztessétek.
