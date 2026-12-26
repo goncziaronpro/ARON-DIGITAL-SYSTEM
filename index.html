@@ -183,8 +183,9 @@ hr{border:0;border-top:1px solid var(--hl)}footer{color:#b9c5d3;border-top:1px s
       <label>Vásárló teljes neve</label>
       <input id="customer" required>
 
-      <label>Telefonszám vagy e-mail</label>
-      <input id="contact" required>
+      <label for="contact">Telefonszám vagy e-mail</label>
+      <input id="contact" type="text" required autocomplete="email" inputmode="text" autocapitalize="off" spellcheck="false" placeholder="pl. nev@email.hu vagy +36 30 123 4567" aria-describedby="contactHelp">
+      <small id="contactHelp" class="muted">Valós formátumú e-mail-címet vagy telefonszámot adj meg.</small>
 
       <label>Átvételi körzet</label>
       <select id="area" required>
@@ -312,6 +313,20 @@ const $ = id => document.getElementById(id);
 
 const money = n =>
   new Intl.NumberFormat("hu-HU").format(n) + " Ft";
+
+// E-mail vagy telefonszám formátumának ellenőrzése.
+function isValidContact(value) {
+  const contact = String(value || "").trim();
+
+  // Egyszerű, hétköznapi e-mail-formátum ellenőrzés.
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  if (emailPattern.test(contact)) return true;
+
+  // Telefonszám: 7–15 számjegy, opcionális kezdő +,
+  // szóközök, kötőjelek és zárójelek megengedettek.
+  const compactPhone = contact.replace(/[\s().-]/g, "");
+  return /^\+?\d{7,15}$/.test(compactPhone);
+}
 
 function isDigital(product) {
   return product.category === "Digitális termék";
@@ -695,6 +710,10 @@ $("cartBtn").onclick = () => {
 // RENDELÉS ELKÜLDÉSE
 // ----------------------------------
 
+$("contact").addEventListener("input", () => {
+  $("contact").removeAttribute("aria-invalid");
+});
+
 $("orderForm").onsubmit = async event => {
   event.preventDefault();
 
@@ -702,6 +721,16 @@ $("orderForm").onsubmit = async event => {
     alert("A kosár üres.");
     return;
   }
+
+  const contactInput = $("contact");
+  const contactValue = contactInput.value.trim();
+  if (!isValidContact(contactValue)) {
+    alert("Kérjük, érvényes e-mail-címet vagy telefonszámot adj meg!\n\nPélda e-mailre: nev@email.hu\nPélda telefonszámra: +36 30 123 4567");
+    contactInput.focus();
+    contactInput.setAttribute("aria-invalid", "true");
+    return;
+  }
+  contactInput.removeAttribute("aria-invalid");
 
   if (!db) {
     alert("Nincs Supabase-kapcsolat.");
