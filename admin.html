@@ -129,7 +129,7 @@
         <h2>🎉 REALLY FUN – Feedback Center</h2>
         <button class="btn secondary" id="refreshFeedback">Visszajelzések frissítése ↻</button>
       </div>
-      <p class="muted">A beérkezett visszajelzések áttekintése. Jóváhagyáskor 10 pont kerül rögzítésre.</p>
+      <p class="muted">A beérkezett visszajelzések áttekintése. Jóváhagyáskor 100 Ft vásárlási kedvezmény kerül rögzítésre.</p>
       <div id="feedbackStats" class="grid">
         <p class="muted">Statisztikák betöltése...</p>
       </div>
@@ -611,7 +611,7 @@ async function refreshFeedback() {
   const pending = entries.filter(item => item.status === "pending").length;
   const approved = entries.filter(item => item.status === "approved").length;
   const rejected = entries.filter(item => item.status === "rejected").length;
-  const points = entries.reduce((sum, item) => sum + Number(item.discount_amount || 0), 0);
+  const totalDiscount = entries.reduce((sum, item) => sum + Number(item.discount_amount || 0), 0);
 
   statsRoot.replaceChildren();
   [
@@ -619,7 +619,7 @@ async function refreshFeedback() {
     ["Ellenőrzésre vár", pending + " db"],
     ["Jóváhagyva", approved + " db"],
     ["Elutasítva", rejected + " db"],
-    ["Jóváírt kedvezmény", points + " Ft"]
+    ["Jóváírt kedvezmény", totalDiscount.toLocaleString("hu-HU") + " Ft"]
   ].forEach(([label, value]) => {
     const card = document.createElement("div");
     card.className = "notice";
@@ -666,7 +666,7 @@ async function refreshFeedback() {
     const rating = makeText("p", "Értékelés: " + "★".repeat(Math.max(0, Math.min(5, Number(entry.rating) || 0))) + "☆".repeat(5 - Math.max(0, Math.min(5, Number(entry.rating) || 0))));
     const message = makeText("p", "Üzenet: " + (entry.message || "–"));
     const date = makeText("p", "Érkezett: " + formatDate(entry.created_at), "muted");
-    const awarded = makeText("p", "Jóváírt kedvezmény: " + Number(entry.discount_amount || 0), "muted");
+    const awarded = makeText("p", "Jóváírt kedvezmény: " + Number(entry.discount_amount || 0).toLocaleString("hu-HU") + " Ft", "muted");
 
     const actions = document.createElement("div");
     actions.className = "row";
